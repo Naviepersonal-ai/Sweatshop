@@ -1,0 +1,169 @@
+#leaderboard {
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.board-open {
+  width: 100%;
+  padding: 6px 7px;
+  font-weight: 750;
+}
+.board-open .icon:first-child,
+#liveBoard .icon,
+.board-lead .board-rank,
+.board-lead .board-calls {
+  color: var(--board-gold);
+}
+:root {
+  --board-gold: #ffca64;
+}
+:root.light {
+  --board-gold: #925611;
+}
+.board-open small {
+  font-size: 11px;
+  font-weight: 550;
+}
+.board-open .icon:last-child {
+  color: var(--muted);
+}
+.board-line {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 19px 15px minmax(0, 1fr) 40px 32px;
+  gap: 7px;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 13px;
+}
+.board-line .provider {
+  width: 15px;
+  height: 15px;
+}
+.board-rank,
+.board-calls {
+  font: 500 12px var(--mono);
+  text-align: right;
+}
+.board-rank {
+  text-align: center;
+  color: var(--dim);
+}
+.board-name,
+.board-activity {
+  min-width: 0;
+}
+.board-scale {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.board-scale i {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: var(--accent);
+}
+.board-lead {
+  background: color-mix(in srgb, var(--board-gold) 9%, transparent);
+}
+.board-lead .board-rank .icon {
+  fill: color-mix(in srgb, currentColor 25%, transparent);
+}
+.board-lead .board-scale i {
+  background: var(--board-gold);
+}
+.board-note,
+.board-idle {
+  padding: 3px 8px;
+}
+.board-note {
+  color: var(--amber);
+}
+.board-stats,
+.board-stats span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.board-stats {
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.board-stats strong {
+  color: var(--accent);
+  font-size: 16px;
+}
+.board-stats b {
+  color: var(--text);
+}
+#fullBoard .board-line,
+.board-labels {
+  grid-template-columns: 27px 19px minmax(0, 1.3fr) minmax(0, 1fr) 12% 46px;
+  gap: 10px;
+  padding: 11px 10px;
+}
+#fullBoard .board-line .provider {
+  width: 19px;
+  height: 19px;
+}
+.board-labels {
+  display: grid;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.board-labels span:first-child {
+  grid-column: 1 / 4;
+}
+.board-labels span:last-child {
+  grid-column: 5 / -1;
+  text-align: right;
+}
+#fullBoard .board-calls,
+#fullBoard .board-name b {
+  font-size: 15px;
+}
+#fullBoard .board-line small {
+  margin-top: 2px;
+  font-weight: 500;
+}
+.board-help {
+  font-size: 13px;
+}
+.board-empty {
+  padding: 25px 0 10px;
+  text-align: center;
+}
+.board-foot {
+  padding-top: 13px;
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 650px) {
+  #fullBoard .board-line,
+  .board-labels {
+    grid-template-columns: 21px 16px minmax(0, 1fr) minmax(0, 0.9fr) 39px;
+    gap: 6px;
+    padding: 9px 4px;
+  }
+  #fullBoard .board-scale {
+    display: none;
+  }
+  .board-stats {
+    gap: 9px;
+  }
+}
+@media (max-height: 600px) {
+  #leaderboard {
+    padding-block: 3px;
+  }
+  #leaderboard .board-line {
+    padding-block: 3px;
+  }
+}

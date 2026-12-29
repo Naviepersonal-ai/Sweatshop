@@ -1,0 +1,722 @@
+/* Keep lines large even when the floor itself is zoomed out. */
+.speech-bubble {
+  max-width: min(285px, 100% - 16px);
+  padding: 10px 14px;
+  min-width: 110px;
+  font:
+    610 16px/21px 'DM Sans',
+    sans-serif;
+  color: #1f192c;
+}
+.speech-bubble span {
+  display: block;
+  max-height: 84px;
+  overflow: hidden;
+  white-space: normal;
+}
+.speech-bubble .say-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: 3px;
+}
+.speech-bubble .say-who :is(b, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.speech-bubble .say-who small {
+  font-size: 11px;
+  color: #706481;
+  font-weight: 700;
+  margin-left: auto;
+  max-width: 58%;
+}
+.speech-bubble[data-kind='message'] svg,
+.speech-bubble[data-kind='update'] svg {
+  fill: #e8fff6;
+}
+.speech-bubble[data-kind='reaction'] svg {
+  fill: #fff0c7;
+}
+.speech-bubble[data-kind='manager'] svg {
+  fill: #f3eaff;
+}
+@container (width < 810px) or (height < 530px) {
+  .speech-bubble {
+    max-width: min(217px, 100% - 12px);
+    padding: 7px 10px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .speech-bubble span {
+    max-height: 54px;
+  }
+  .speech-bubble .say-who {
+    margin-bottom: 2px;
+    font-size: 12px;
+    line-height: 15px;
+  }
+}
+@media (min-height: 581px) and (max-height: 745px) {
+  nav {
+    gap: 3px;
+    padding-top: 6px;
+  }
+  nav button {
+    padding: 6px 1px;
+  }
+}
+#myOffice {
+  color: var(--amber);
+}
+#myOffice.active,
+.summon {
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  color: var(--amber);
+}
+.summon {
+  width: 100%;
+  margin-top: 7px;
+}
+#openVoices {
+  position: relative;
+}
+#voiceCount {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--panel);
+  padding: 1px 3px;
+  font: 500 10px var(--mono);
+  font-style: normal;
+}
+#sidebar.talking {
+  width: clamp(305px, 26vw, 370px);
+}
+#sidebar.talking :is(#listView, #detail) {
+  display: none;
+}
+#voicesView,
+#inviteList,
+#guestChat {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+#toggleSpeech[aria-pressed='true'] {
+  background: var(--faint);
+  color: var(--accent);
+}
+#toggleSpeech[aria-pressed='false'] {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+#rounds,
+#royalRounds,
+#guestCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: color-mix(in srgb, #8c67dc 12%, transparent);
+  border-radius: 13px;
+  margin: 0 14px 10px;
+}
+#rounds b,
+#royalRounds b {
+  font-size: 13px;
+}
+#rounds p,
+#royalRounds p {
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.talk-tabs {
+  margin: 5px 15px;
+}
+.talk-tabs button {
+  flex: 1;
+  font-size: 12px;
+  padding: 6px;
+}
+#voiceLog {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  overscroll-behavior: contain;
+}
+#voiceLog button,
+#guestMessages button {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  gap: 10px;
+  padding: 12px 10px;
+}
+#voiceLog button div,
+#guestMessages button span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#voiceLog button .avatar,
+#guestMessages button .avatar {
+  width: 34px;
+  height: 34px;
+}
+#voiceLog time {
+  float: right;
+  font: 500 10px var(--mono);
+  color: var(--muted);
+  margin: 4px 0 0 7px;
+}
+#voiceLog small {
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--accent);
+}
+#voiceLog p {
+  font-size: 14px;
+  font-weight: 490;
+  color: var(--text);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+#talkInfo {
+  padding: 13px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.royal :is(#toggleCrew, header .project, header .vline) {
+  display: none !important;
+}
+#executive {
+  position: absolute;
+  inset: 0 0 0 var(--rail);
+  z-index: 30;
+  background: var(--panel);
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: #231824;
+  color: #fff2d5;
+}
+#throneWing {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  background: linear-gradient(115deg, #281728, #371b2d);
+}
+.royal-bar,
+.court-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+}
+.royal-bar {
+  color: #ffda85;
+}
+.royal-bar h2 {
+  font-size: 19px;
+  color: #ffedc9;
+}
+#royalMode {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #f7ca94;
+}
+#guestPanel {
+  width: clamp(310px, 25vw, 380px);
+  flex: none;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--text);
+  border-left: 1px solid #e8b4663d;
+}
+#courtStage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+#courtStage .speech-bubble {
+  max-width: min(290px, 46%);
+}
+#courtStage .say-who small {
+  color: #795328;
+}
+.court-footer {
+  min-height: 66px;
+}
+.court-footer kbd {
+  background: #ffffff17;
+  color: inherit;
+  border-color: #ffffff25;
+}
+.court-footer button,
+#returnFloor {
+  background: #ffffff10;
+  color: #ffebcf;
+}
+.court-footer button:hover,
+#returnFloor:hover {
+  background: #ffffff24;
+}
+#royalPhoto {
+  background: #ffcf77;
+  color: #401d21;
+}
+#royalPhoto kbd {
+  background: #49221f18;
+  border-color: #49221f27;
+}
+#royalPhoto:hover {
+  background: #ffdd9f;
+}
+#guestPanel .titlebar {
+  padding: 15px 17px;
+}
+#inviteList .titlebar > .icon {
+  color: var(--amber);
+}
+#inviteList .search {
+  margin: 0 15px 10px;
+  position: relative;
+  display: block;
+}
+#inviteList .search svg {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  color: var(--dim);
+}
+#visitors {
+  padding: 0 8px 15px;
+}
+.guest-row {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px 9px;
+  gap: 10px;
+}
+.guest-row div,
+#guestCard div {
+  min-width: 0;
+}
+.guest-row > span {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--amber);
+}
+.guest-row small {
+  font-weight: 500;
+}
+#royalRounds {
+  margin-top: 8px;
+}
+#guestCard {
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+}
+#guestCard img {
+  height: 54px;
+  width: 54px;
+}
+#guestMessages {
+  padding: 10px;
+}
+#guestMessages .asked {
+  color: var(--text);
+  background: var(--faint);
+  margin: 7px 5px 7px 32px;
+  padding: 13px 15px;
+  border-radius: 13px 13px 3px 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#guestMessages button {
+  font-weight: 480;
+  white-space: pre-wrap;
+}
+#guestMessages button b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--amber);
+}
+#guestMessages .typing {
+  padding: 12px;
+}
+#guestQuestion {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+#guestQuestion .secondary {
+  font-size: 12px;
+  padding: 7px 8px;
+  margin: 0 6px 8px 0;
+}
+#guestText {
+  resize: none;
+  padding-right: 45px;
+  display: block;
+}
+#royalEngine {
+  margin-top: 6px;
+  font-size: 11px;
+}
+@media (max-width: 1060px) {
+  #guestPanel {
+    width: 287px;
+  }
+  .court-footer kbd {
+    display: none;
+  }
+  .court-footer {
+    gap: 6px;
+    padding: 9px;
+    min-height: 56px;
+  }
+  .court-footer button {
+    font-size: 12px;
+    padding: 9px 7px;
+  }
+  .royal-bar {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  #royalMode {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  #guestPanel {
+    width: 260px;
+  }
+  .guest-row > span {
+    font-size: 0;
+  }
+  #guestQuestion {
+    padding: 8px;
+  }
+  #guestQuestion .secondary {
+    font-size: 11px;
+  }
+  .court-footer button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 650px) {
+  #executive {
+    flex-direction: column;
+  }
+  #guestPanel {
+    width: 100%;
+    height: 45%;
+    border-top: 1px solid var(--line);
+  }
+  #guestPanel .titlebar {
+    padding: 6px 10px;
+  }
+  #guestCard,
+  #royalRounds {
+    display: none;
+  }
+}
+
+#royalRounds div {
+  min-width: 0;
+}
+#royalRounds .text-link {
+  color: var(--amber);
+  white-space: normal;
+  text-align: left;
+  word-break: break-word;
+}
+
+/* The two extra desks sit outside the twenty provider workstations. */
+#openDesk {
+  padding: 6px 8px;
+  margin-right: 4px;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
+  font-size: 12px;
+  gap: 5px;
+}
+#openDesk:hover {
+  background: color-mix(in srgb, var(--amber) 17%, transparent);
+}
+#sidebar.atDesk {
+  width: clamp(309px, 26vw, 368px);
+  max-width: calc(100% - var(--rail));
+}
+#sidebar.atDesk :is(#listView, #detail) {
+  display: none;
+}
+#bossView {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+#bossView .titlebar {
+  padding: 10px 14px;
+}
+#bossView button {
+  font-size: 13px;
+  gap: 6px;
+  padding: 8px;
+}
+#bossHeader,
+#bossManager,
+.deskHeading,
+.deskRow,
+.bossActions,
+#deskNumbers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#bossHeader {
+  margin: 0 14px;
+  background: linear-gradient(115deg, #47263d, #341e33 58%, #663237);
+  padding: 14px 15px;
+  color: #ffda88;
+  border-radius: 10px;
+  border: 1px solid #885339;
+}
+#bossHeader img {
+  height: 47px;
+  width: 47px;
+}
+#bossHeader h2 {
+  font-size: 20px;
+  color: #fff3d6;
+}
+#bossHeader small {
+  font-size: 12px;
+  color: #ffdaae;
+}
+#bossHeader .icon,
+.deskHeading button {
+  margin-left: auto;
+}
+.bossActions {
+  margin: 10px 14px;
+  gap: 7px;
+}
+.bossActions button {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+#bossManager {
+  margin: 0 14px;
+  padding: 10px;
+  background: var(--surface);
+}
+#bossManager .avatar {
+  width: 38px;
+  height: 38px;
+}
+#bossManager span:first-of-type {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+#bossManager small {
+  display: block;
+  font-weight: 500;
+}
+#bossManager span:last-of-type {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+}
+#bossManager:hover,
+.bossActions button:hover {
+  background: var(--hover);
+}
+#deskNumbers {
+  text-align: center;
+  margin: 16px 10px;
+}
+#deskNumbers div {
+  flex: 1;
+}
+#deskNumbers div + div {
+  border-left: 1px solid var(--line);
+}
+#deskNumbers b {
+  display: block;
+  font-size: 17px;
+}
+#deskNumbers small {
+  font-size: 12px;
+}
+.deskHeading {
+  padding: 5px 12px 5px 18px;
+  border-block: 1px solid var(--line);
+}
+.deskHeading button {
+  color: var(--muted);
+}
+#deskCrew {
+  padding: 6px 9px;
+  min-height: 0;
+  flex: 1;
+}
+.deskRow {
+  gap: 2px;
+}
+.deskRow button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 9px !important;
+  text-align: left;
+}
+.deskRow button:last-child {
+  color: var(--amber);
+  flex-shrink: 0;
+}
+.deskRow .mono {
+  color: var(--muted);
+  font-size: 11px;
+}
+.deskRow img {
+  height: 34px;
+  width: 34px;
+}
+.deskRow button span:last-child {
+  min-width: 0;
+}
+.deskRow b {
+  font-size: 14px;
+  display: block;
+}
+.deskRow .state {
+  font-size: 12px;
+}
+@media (max-height: 665px) {
+  #bossView .titlebar {
+    padding: 5px 12px;
+  }
+  #bossHeader,
+  #bossManager {
+    padding: 6px 12px;
+  }
+  #bossHeader img {
+    height: 36px;
+    width: 36px;
+  }
+  #deskNumbers {
+    margin: 7px;
+  }
+  .bossActions {
+    margin-block: 6px;
+  }
+}
+
+#bossView #miaDesk {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 7px 14px 0;
+  padding: 6px 10px;
+  gap: 10px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+#miaDesk canvas {
+  position: static;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #965e9b, #3b364d);
+  image-rendering: pixelated;
+}
+#miaDesk small {
+  display: block;
+  font-size: 12px;
+}
+#miaState {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 650;
+}
+#miaDesk[aria-pressed='true'] #miaState {
+  color: var(--accent);
+}
+#bossView #miaDesk:hover {
+  border-color: var(--muted);
+}
+#miaThrone {
+  flex: none;
+  gap: 6px;
+  background: #ffffff10;
+  color: #ffe5d7;
+  border: 1px solid #ffffff25;
+}
+#miaThrone[aria-pressed='true'] {
+  color: #ffb9d9;
+  border-color: #e796bf5c;
+  background: #bc4d801f;
+}
+#miaThrone[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#miaThrone kbd {
+  background: #ffffff10;
+  color: inherit;
+}
+#miaThrone:hover {
+  background: #ffffff20;
+}
+@media (max-height: 665px) {
+  #bossView #miaDesk {
+    padding: 4px 10px;
+    margin-top: 4px;
+  }
+  #miaDesk canvas {
+    width: 31px;
+    height: 31px;
+  }
+  #miaDesk small {
+    display: none;
+  }
+}
+@media (max-width: 970px) {
+  #miaThrone kbd {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  #royalMode {
+    display: none;
+  }
+}

@@ -1,0 +1,10 @@
+.local/
+node_modules/
+dist/
+release/
+build/
+*.log
+.DS_Store
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

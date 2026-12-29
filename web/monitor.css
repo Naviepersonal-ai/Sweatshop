@@ -1,0 +1,801 @@
+/* A physical bezel around the selected desk's local activity display. */
+#monitor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(835px, 93%);
+  height: min(650px, 88%);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 0;
+  background: linear-gradient(125deg, #454857, #292c37 25%, #222530 62%, #3a3d48);
+  border: 1px solid #717681;
+  border-bottom-color: #10121b;
+  border-radius: 21px;
+  box-shadow:
+    0 0 0 2px #161622,
+    0 18px 35px #05091899,
+    0 0 0 2000px #0b0f1e8c;
+  color: #e8ebf5;
+  --text: #e8ebf5;
+  --line: #303644;
+  --hover: #313747;
+  --surface: #202735;
+  --muted: #b2bbd1;
+  --dim: #8f9bb5;
+  --accent: #7ce6bd;
+  container-type: inline-size;
+}
+#monitor.pc-big {
+  width: 98%;
+  height: 97%;
+}
+#monitor button {
+  font-size: 12px;
+  padding: 6px 9px;
+  gap: 6px;
+  color: var(--muted);
+}
+#monitor button:hover {
+  color: white;
+}
+#monitor .square {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+}
+.pc-display {
+  border: 2px solid #12151d;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #10141d;
+}
+.pc-bar,
+.pc-bottom,
+.pc-tabs,
+.pc-status,
+.pc-meta,
+.pc-chin {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pc-bar {
+  background: #242937;
+  padding: 9px 12px 9px 20px;
+  gap: 5px;
+  border-bottom: 1px solid #0f131e;
+}
+#monitor h2 {
+  font-size: 15px;
+  margin: 0 9px 0 5px;
+}
+#pcPosition {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pc-tabs {
+  padding: 0 12px;
+  gap: 5px;
+  background: #1b202c;
+  border-bottom: 1px solid var(--line);
+}
+#monitor .pc-tabs button {
+  border-radius: 0;
+  padding: 10px 12px;
+  border-bottom: 2px solid transparent;
+}
+#monitor .pc-tabs button.active {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#monitor [data-action='openChat'] {
+  color: #ced0ff;
+}
+.pc-status {
+  border-bottom: 1px solid #252c3a;
+  gap: 12px;
+  padding: 10px 22px;
+}
+#pcState {
+  white-space: nowrap;
+}
+#pcState .state {
+  color: #dfe6f5;
+  font-size: 13px;
+}
+#pcTool,
+.pc-muted {
+  color: #97a6c4;
+}
+#pcTool {
+  font: 500 11.5px var(--mono);
+}
+#pcSignal {
+  color: var(--dim);
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#pcSignal.online {
+  color: var(--accent);
+}
+#pcSignal.simulation {
+  color: #ffc179;
+}
+#pcSignal:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin: 0 6px 1px 0;
+}
+#pcFeed,
+.pc-pane {
+  padding: 8px 22px 14px;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #394256 transparent;
+  font: 500 13px/1.65 var(--mono);
+  user-select: text;
+}
+#pcFeed:focus {
+  outline: none;
+}
+#pcFeed:focus-visible {
+  box-shadow: inset 0 0 0 1px #7ce6bd70;
+}
+.pc-pane {
+  padding: 15px 22px;
+}
+.pc-pane .event {
+  color: #dce5f7;
+  font: inherit;
+  gap: 20px;
+  padding: 8px 0;
+  border-bottom: 1px solid #232938;
+}
+.pc-pane .event time {
+  color: #9fabcc;
+}
+.pc-line {
+  padding: 12px 0 13px;
+  border-bottom: 1px solid #222735;
+}
+.pc-line:last-child {
+  border-bottom: 0;
+}
+.pc-meta {
+  gap: 12px;
+  color: #9aa6bd;
+  font-size: 11px;
+}
+.pc-meta b {
+  color: #a6c3ff;
+  font-weight: 500;
+}
+.pc-meta span {
+  margin-left: auto;
+}
+.pc-meta .pc-returned {
+  color: #97b7ab;
+}
+.pc-meta .pc-started {
+  color: #81dfbe;
+}
+.pc-meta .pc-approval {
+  color: #ffcb83;
+}
+.pc-meta .pc-error {
+  color: #ff9a8e;
+}
+.pc-command {
+  display: flex;
+  gap: 12px;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pc-command span {
+  color: var(--accent);
+}
+.pc-command code {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  word-break: break-word;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  gap: 10px;
+  color: #a8b2cc;
+}
+.pc-empty b {
+  color: #e2eafa;
+}
+.pc-empty p {
+  max-width: 470px;
+}
+.pc-bottom {
+  font-size: 11px;
+  color: #a5afc7;
+  gap: 7px;
+  padding: 4px 14px 4px 21px;
+  background: #1b202c;
+  border-top: 1px solid var(--line);
+  min-height: 38px;
+}
+#monitor #pcFollow {
+  color: var(--accent);
+}
+.pc-chin {
+  height: 25px;
+  justify-content: center;
+  color: #c4c8dc96;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 800;
+  position: relative;
+}
+.pc-chin i {
+  width: 5px;
+  height: 5px;
+  background: #7dffbc;
+  box-shadow: 0 0 8px #84ffd9;
+  border-radius: 50%;
+  position: absolute;
+  right: 15px;
+}
+@container (max-width:520px) {
+  #pcPosition,
+  #monitor [data-action='openChat'] span {
+    display: none;
+  }
+  #monitor .pc-tabs button {
+    padding: 8px 6px;
+  }
+  #pcFeed,
+  .pc-pane,
+  .pc-status {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .pc-command {
+    font-size: 12px;
+  }
+}
+@media (max-height: 650px) {
+  #monitor {
+    height: 96%;
+    padding: 6px 6px 0;
+  }
+  .pc-bar {
+    padding: 4px 10px;
+  }
+  .pc-status {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .pc-chin {
+    height: 17px;
+  }
+  .pc-line {
+    padding: 7px 0;
+  }
+}
+
+/* Chat belongs entirely to the office window. */
+#composer {
+  padding: 9px 15px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.chat-top {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.chat-top button {
+  font-size: 14px;
+  padding: 3px 0;
+}
+.chat-top button:first-child {
+  color: var(--accent);
+}
+.chat-top .square {
+  width: 25px;
+  height: 25px;
+  color: var(--dim);
+}
+.chat-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+#composer .actions {
+  margin: 6px 0 9px;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+#composer .actions button {
+  flex: 1;
+  font-size: 12px;
+  gap: 4px;
+  padding: 6px 5px;
+}
+#composer kbd {
+  font-size: 10px;
+  line-height: 16px;
+}
+.chat-input {
+  position: relative;
+}
+#composer textarea {
+  resize: none;
+  min-height: 54px;
+  max-height: 125px;
+  font-size: 13px;
+  display: block;
+  padding: 9px 43px 9px 11px;
+}
+.chat-input button {
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  height: 32px;
+  width: 32px;
+  padding: 0;
+}
+.demo-stop {
+  margin-top: 6px;
+  align-self: flex-start;
+  font-size: 11px;
+}
+#detail.chatting #facts {
+  flex: none;
+  padding-bottom: 0;
+}
+#detail.chatting #facts .section {
+  display: none;
+}
+#detail.chatting #composer {
+  margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+}
+#chatLog {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 3px 12px 0;
+}
+#chatLog b {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 3px;
+}
+#chatLog .from-worker,
+#chatLog .from-you {
+  align-self: flex-start;
+  max-width: 91%;
+  overflow-wrap: anywhere;
+}
+#chatLog .from-worker {
+  display: grid;
+  grid-template-columns: 33px minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: start;
+}
+#chatLog .from-worker .avatar {
+  grid-row: 1 / 3;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+}
+#chatLog .from-you {
+  align-self: flex-end;
+}
+#chatLog .from-you b {
+  text-align: right;
+}
+#chatLog p {
+  color: var(--text);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: var(--surface);
+  padding: 9px 12px;
+  border-radius: 3px 12px 12px;
+}
+#chatLog .from-you p {
+  background: var(--faint);
+  border-radius: 12px 3px 12px 12px;
+}
+#chatLog .chat-empty {
+  margin: auto 0;
+  text-align: center;
+  padding: 10px 0;
+}
+#chatLog .chat-empty p {
+  background: none;
+  color: var(--muted);
+}
+#chatLog .chat-empty b {
+  font-size: 15px;
+  color: var(--text);
+}
+#chatLog small {
+  font-size: 11px;
+}
+@media (max-height: 620px) {
+  #detail.chatting #facts .identity {
+    margin: 0 0 6px;
+  }
+  #detail.chatting #facts {
+    padding-top: 7px;
+  }
+  .identity .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  #composer {
+    padding: 6px 11px;
+  }
+}
+
+#chatLog [data-chatask] {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 11px;
+  margin: 3px;
+  color: var(--accent);
+  border-radius: 15px;
+}
+
+/* The work surface shares a bezel with the tool log. */
+#monitor:not(.pc-big) {
+  width: min(1060px, 94%);
+  height: min(760px, 92%);
+}
+#pcWorkspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+#pcScreen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: #0e131c;
+}
+#pcWorkspace.pc-split #pcFeed {
+  flex: 0 0 clamp(225px, 30%, 325px);
+  min-width: 0;
+  border-left: 1px solid #323847;
+  padding: 0 13px 7px;
+  background: #151a25;
+}
+#pcWorkspace.pc-focused #pcFeed,
+#monitor:has(.pc-focused) #pcFollow {
+  display: none;
+}
+.pc-split #pcFeed:before {
+  content: 'Tool activity';
+  font:
+    650 13px 'DM Sans',
+    sans-serif;
+  color: #d5dce9;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: #151a25;
+  border-bottom: 1px solid #303644;
+  height: 38px;
+}
+.pc-split .pc-command {
+  font-size: 12px;
+  gap: 7px;
+}
+.pc-split .pc-meta {
+  gap: 7px;
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+.pc-meta b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pc-command code {
+  min-width: 0;
+}
+#monitor .pc-record {
+  padding: 3px 7px;
+  background: #253045;
+  color: #b1cdf4;
+  border: 1px solid #3e5270;
+  margin: 6px 0 1px 16px;
+  font:
+    600 11px 'DM Sans',
+    sans-serif;
+}
+#monitor .pc-record:hover {
+  background: #394963;
+  color: white;
+}
+.pc-result {
+  color: #b4c8d6;
+  font: 500 11px/1.55 var(--mono);
+  margin: 6px 0 0 16px;
+}
+#pcViewBar,
+#pcCaption {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 9px 4px 14px;
+  min-height: 39px;
+  flex-shrink: 0;
+  background: #151b27;
+  border-bottom: 1px solid #303644;
+}
+#pcCaption {
+  border-top: 1px solid #303644;
+  border-bottom: none;
+}
+#pcFrameLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #d7e1f5;
+  font-size: 13px;
+  min-width: 0;
+}
+#pcFrameLabel .icon {
+  color: #90afef;
+}
+#pcStamp,
+#pcCount {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+#pcCount {
+  font-size: 10px;
+}
+#pcViewBar button {
+  padding: 5px;
+}
+#pcViewBar button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+#pcViewBar #pcLatest,
+#pcCaption #pcPick {
+  background: #255047;
+  color: #91f1d0;
+  font-weight: 700;
+}
+#pcCaption #pcPick:hover,
+#pcViewBar #pcLatest:hover {
+  background: #32675b;
+}
+#pcCaption #pcStop {
+  color: #ffc5bd;
+  background: #5a2f3a;
+}
+#pcNotice {
+  color: #ffd7a1;
+  background: #43332c;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+#pcPicture {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #0e131c;
+}
+#pcContent,
+#pcVideo {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #384355 transparent;
+  user-select: text;
+  object-fit: contain;
+}
+#pcVideo {
+  background: #070911;
+  display: block;
+}
+#pcContent img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: zoom-in;
+}
+#pcContent img.pc-native {
+  width: auto;
+  height: auto;
+  max-width: none;
+  cursor: zoom-out;
+}
+#pcContent .pc-empty {
+  font-size: 13px;
+  padding: 0 24px;
+}
+.pc-file {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pc-file > div:first-child {
+  padding: 8px 15px;
+  font: 500 12px var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1b2434;
+}
+.pc-file b {
+  color: #bcd5fb;
+  margin-right: auto;
+  font-weight: 500;
+}
+.pc-file span {
+  color: #86e8b8;
+}
+.pc-file em {
+  color: #ffaca6;
+  font-style: normal;
+}
+.pc-diff {
+  padding: 9px 0;
+  overflow: auto;
+  flex: 1;
+  tab-size: 2;
+}
+.pc-diff div {
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+  align-items: baseline;
+  gap: 12px;
+  padding: 1px 15px;
+  font: 500 13px/1.65 var(--mono);
+}
+.pc-diff i {
+  color: inherit;
+  font-style: normal;
+  min-width: 10px;
+}
+.pc-diff code {
+  font: inherit;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  white-space: pre;
+}
+.diff-add {
+  color: #a4f1cf;
+  background: #13312f;
+}
+.diff-remove {
+  color: #ffb5b1;
+  background: #3b202c;
+}
+.diff-context {
+  color: #c0cadd;
+}
+.pc-file small {
+  padding: 7px 15px;
+  color: #a7b9d3;
+  background: #131a26;
+  font-size: 11px;
+}
+@container (max-width:690px) {
+  #pcWorkspace.pc-split {
+    flex-direction: column;
+  }
+  #pcWorkspace.pc-split #pcFeed {
+    flex: 0 0 25%;
+    border-left: 0;
+    border-top: 1px solid #323847;
+  }
+  .pc-split #pcFeed:before {
+    display: none;
+  }
+  #pcWorkspace.pc-split .pc-line {
+    padding: 7px 0;
+  }
+  #pcWorkspace.pc-split .pc-meta {
+    display: inline-flex;
+    margin-right: 10px;
+  }
+  #pcWorkspace.pc-split .pc-command {
+    display: inline;
+  }
+  #pcWorkspace.pc-split .pc-command span {
+    margin-right: 6px;
+  }
+  #pcCaption,
+  #pcViewBar {
+    padding: 3px 7px;
+    min-height: 34px;
+    gap: 3px;
+  }
+  #pcCaption button {
+    padding: 5px 6px;
+    font-size: 11px;
+  }
+  #pcStamp {
+    font-size: 10px;
+  }
+}
+@container (max-width:445px) {
+  #monitor .pc-tabs button {
+    padding: 8px 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  #monitor .pc-tabs [data-pctab] svg,
+  #pcFrameLabel .icon,
+  #pcCaption #pcActivity .icon {
+    display: none;
+  }
+  #monitor .pc-tabs {
+    padding: 0 4px;
+    gap: 0;
+  }
+  #pcFrameLabel {
+    font-size: 12px;
+  }
+  #pcViewBar button {
+    padding: 3px;
+  }
+  #pcCaption #pcActivity {
+    font-size: 10px;
+  }
+}
+@media (max-height: 650px) {
+  #monitor:not(.pc-big) {
+    height: 97%;
+  }
+}

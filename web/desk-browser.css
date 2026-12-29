@@ -1,0 +1,306 @@
+#bossView #browseDesk {
+  margin: 9px 14px 0;
+  background: var(--accent);
+  color: var(--base);
+  font-weight: 800;
+}
+#bossView #browseDesk:hover {
+  filter: brightness(1.08);
+}
+#browseDesk kbd {
+  color: inherit;
+  background: none;
+  border-color: currentColor;
+}
+#deskBrowser {
+  --db-edge: #3e485d;
+  width: min(1390px, 94vw);
+  height: min(960px, 91dvh);
+  max-height: 100dvh;
+  max-width: 100vw;
+  overflow: hidden;
+  background: #191e2b;
+  color: #e9edf6;
+  border-color: var(--db-edge);
+  color-scheme: dark;
+}
+#deskBrowser[open] {
+  display: flex;
+  flex-direction: column;
+}
+#deskBrowser::backdrop {
+  background: #070d1eaa;
+  backdrop-filter: blur(3px);
+}
+#deskBrowser.db-big {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  border: none;
+}
+#deskBrowser .db-title,
+#deskBrowser .db-nav,
+#deskBrowser .db-foot,
+#dbForm,
+#deskBrowser .db-office,
+#deskBrowser .db-title span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#deskBrowser .db-title {
+  padding: 6px 10px 4px 17px;
+  gap: 5px;
+}
+#deskBrowser .db-title span {
+  color: #ffc777;
+  font-weight: 750;
+  margin-right: 17px;
+  white-space: nowrap;
+}
+#deskBrowser :is(.db-title, .db-nav) button {
+  color: #cbd1e3;
+  padding: 8px;
+}
+#deskBrowser :is(.db-title, .db-nav) button:hover:enabled {
+  background: #373f54;
+  color: white;
+}
+#deskBrowser button:focus-visible {
+  outline-color: #85ecc3;
+}
+#deskBrowser button:active {
+  transform: none;
+}
+#deskBrowser #dbExit:hover {
+  background: #ab414b;
+}
+#dbTab {
+  font-size: 13px;
+  font-weight: 550;
+  border-left: 1px solid var(--db-edge);
+  padding: 0 18px;
+}
+#deskBrowser .db-nav {
+  background: #252c3d;
+  gap: 3px;
+  padding: 9px 15px;
+  border-block: 1px solid #353e52;
+}
+#dbForm {
+  flex: 1;
+  border-radius: 22px;
+  margin-left: 8px;
+  padding: 0 4px 0 14px;
+  background: #131925;
+  color: #a9b4ca;
+  border: 1px solid var(--db-edge);
+  min-width: 0;
+}
+#dbForm:focus-within {
+  border-color: #81eac5;
+  box-shadow: 0 0 0 2px #68d2ad33;
+}
+#dbAddress {
+  outline: none;
+  color: #eff6ff;
+  background: transparent;
+  height: 36px;
+  border: 0;
+  padding: 0 4px;
+  font-size: 14px;
+}
+#dbAddress::placeholder {
+  color: #acb4ca;
+}
+#deskBrowser #dbGo {
+  border-radius: 50%;
+  color: #79e5be;
+  padding: 6px;
+}
+#deskBrowser.db-loading #dbRefresh {
+  color: #79e5be;
+}
+#dbNote {
+  font-size: 13px;
+  line-height: 1.3;
+  color: #ffdb98;
+  background: #3c3032;
+  padding: 7px 18px;
+  overflow-wrap: anywhere;
+}
+#dbSurface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #11192b;
+}
+#dbGame,
+#dbStart {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+#dbGame {
+  display: flex;
+}
+#dbStart {
+  overflow: auto;
+  isolation: isolate;
+}
+#dbStart canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: cover;
+  object-position: center 65%;
+  z-index: -2;
+}
+#dbStart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #10163322, #191a3a0a 55%, #13183755);
+}
+#dbStart .db-launch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 26px 18px 7vh;
+  min-height: 100%;
+  text-align: center;
+  color: #fff5e6;
+  text-shadow: 0 2px 8px #2b244b55;
+}
+#deskBrowser .db-office {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.16em;
+  color: #ffe4aa;
+}
+#dbClock {
+  font-size: clamp(58px, min(13.6dvh, 12vw), 125px);
+  font-weight: 780;
+  line-height: 1.17;
+  letter-spacing: -0.056em;
+  font-variant-numeric: tabular-nums;
+}
+#dbDate {
+  font-size: clamp(14px, 2dvh, 21px);
+  font-weight: 620;
+}
+#deskBrowser .db-apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px, 1.25vw, 19px);
+  margin-top: clamp(20px, 5.2dvh, 65px);
+  width: min(100%, 620px);
+}
+#deskBrowser .db-apps button {
+  height: clamp(105px, 15dvh, 150px);
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(156deg, #292f4eea, #191e36f5);
+  border-radius: 17px;
+  box-shadow:
+    0 7px 19px #1c173331,
+    inset 0 1px #ffffff18;
+  border: 1px solid #ffffff3b;
+  color: white;
+}
+#deskBrowser .db-apps button:hover {
+  background: #313851;
+  border-color: #bff6dc;
+  transform: translateY(-2px);
+}
+#deskBrowser .db-apps i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #72e5c3;
+  color: #153737;
+  border-radius: 13px;
+  margin-bottom: 8px;
+}
+#deskBrowser .db-apps small {
+  color: #bfc8e2;
+  font-size: 12px;
+  font-weight: 550;
+}
+#deskBrowser .db-apps button:nth-child(1) i {
+  background: #ffc76d;
+  color: #522e31;
+}
+#deskBrowser .db-apps button:nth-child(1) small {
+  color: #ffdc96;
+}
+#deskBrowser .db-apps button:nth-child(2) i {
+  background: #f2a1b1;
+  color: #622b4c;
+}
+#deskBrowser .db-apps button:nth-child(4) i {
+  background: #b8c8fd;
+  color: #322f66;
+}
+#deskBrowser .db-foot {
+  padding: 7px 16px;
+  color: #b2bcd4;
+  font-size: 12px;
+  font-weight: 520;
+}
+#deskBrowser .db-foot svg {
+  color: #74e2be;
+}
+#deskBrowser .db-foot kbd {
+  background: #282f42;
+  color: #d4e0f6;
+  border-color: #495367;
+}
+@media (max-height: 640px) {
+  #deskBrowser {
+    height: 96dvh;
+  }
+  #deskBrowser .db-nav {
+    padding: 6px;
+  }
+  #dbStart .db-launch {
+    padding: 14px 12px;
+  }
+  #deskBrowser .db-title {
+    padding: 3px 8px 3px 16px;
+  }
+  #bossView #browseDesk {
+    margin-top: 6px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 600px) {
+  #deskBrowser {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #deskBrowser .db-apps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #dbTab,
+  #deskBrowser .db-foot kbd,
+  #dbReturn {
+    display: none;
+  }
+  #deskBrowser .db-nav {
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+  #dbForm {
+    order: -1;
+    flex-basis: 100%;
+    margin: 0;
+  }
+}

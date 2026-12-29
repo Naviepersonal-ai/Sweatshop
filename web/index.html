@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sweatshop</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="areas.css" />
+    <link rel="stylesheet" href="leaderboard.css" />
+    <link rel="stylesheet" href="monitor.css" />
+    <link rel="stylesheet" href="activity-screen.css" />
+    <link rel="stylesheet" href="public.css" />
+    <link rel="stylesheet" href="inventory.css" />
+    <link rel="stylesheet" href="office.css" />
+    <link rel="stylesheet" href="management.css" />
+    <link rel="stylesheet" href="desk-browser.css" />
+    <link rel="stylesheet" href="arcade.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="logo.svg" alt="" />Sweatshop</div>
+      <div class="vline"></div>
+      <label class="project"
+        ><span data-icon="Folder"></span
+        ><select aria-label="Project" id="projects"></select
+        ><span data-icon="ChevronDown"></span
+      ></label>
+      <div class="spacer"></div>
+      <button
+        data-action="leaders"
+        id="liveBoard"
+        title="Open the live leaderboard"
+        aria-label="Open leaderboard"
+      >
+        <span data-icon="Trophy"></span><span>Leaderboard</span>
+      </button>
+      <button
+        id="voiceToggle"
+        class="square"
+        data-action="volume"
+        aria-label="Character voices"
+      ></button>
+      <div class="switch" id="modes">
+        <button data-mode="live"><i id="stream"></i>Live</button><button data-mode="demo">Demo</button>
+      </div>
+      <button data-action="setup" class="primary connect" title="Connections">
+        <span data-icon="Plug"></span><span>Connect</span>
+      </button>
+      <button
+        data-action="sidebar"
+        class="square"
+        title="Toggle crew (Tab)"
+        aria-label="Toggle crew"
+        id="toggleCrew"
+      ></button>
+    </header>
+    <main>
+      <nav aria-label="Headquarters">
+        <button class="active" data-action="office" title="Office floor">
+          <span data-icon="LayoutGrid"></span>Office
+        </button>
+        <button id="myOffice" data-action="throne" title="My office (O)" aria-label="My office">
+          <span data-icon="Crown"></span>My office
+        </button>
+        <button
+          id="openVoices"
+          data-action="voices"
+          title="Agent talk (B)"
+          aria-controls="voicesView"
+          aria-label="Agent talk"
+        >
+          <span data-icon="Radio"></span>Agent talk<i id="voiceCount" hidden></i>
+        </button>
+        <button
+          id="openPublic"
+          data-action="publicChat"
+          title="Public chat (G)"
+          aria-label="Public chat"
+          aria-controls="publicView"
+          aria-expanded="false"
+        >
+          <span data-icon="MessagesSquare"></span>Public chat<i id="unread" hidden></i>
+        </button>
+        <button data-area="meeting" title="Meeting room"><span data-icon="Users"></span>Meeting</button>
+        <button
+          id="openManager"
+          data-action="manage"
+          aria-controls="managerView"
+          aria-expanded="false"
+          title="Talk to Ellis (M)"
+        >
+          <span data-icon="ChartNoAxesColumn"></span>Manager
+        </button>
+        <button data-area="server" title="Server room"><span data-icon="Server"></span>Servers</button>
+        <button data-area="break" title="Break room"><span data-icon="Coffee"></span>Lounge</button>
+        <div class="spacer"></div>
+        <button data-action="theme" id="theme" title="Toggle theme" aria-label="Toggle theme"></button>
+        <button data-action="help" title="Keyboard controls" aria-label="Keyboard controls">
+          <span data-icon="CircleHelp"></span>
+        </button>
+      </nav>
+      <section id="office" aria-label="Office">
+        <div id="roomsbar">
+          <div id="rooms"></div>
+          <label id="roomPicker" class="filter" title="All rooms" hidden
+            ><span data-icon="ChevronDown"></span
+            ><select id="chooseRoom" aria-label="Jump to room"></select
+          ></label>
+          <div id="floor"></div>
+        </div>
+        <div id="viewport">
+          <div hidden id="tripStatus" role="status"></div>
+          <canvas
+            id="studio"
+            aria-label="Walkable studio. Move with WASD and press E beside a worker."
+          ></canvas>
+          <div id="welcome" hidden>
+            <button class="square dismiss" data-action="dismiss" aria-label="Dismiss welcome">
+              <span data-icon="X"></span>
+            </button>
+            <strong id="scanTitle">Looking for agents…</strong
+            ><span id="scanCaption">Checking local Claude Code, Codex and Gemini CLI sessions.</span>
+            <div class="actions">
+              <button data-action="setup" class="primary">Connect agents</button
+              ><button data-mode="demo" class="secondary">Try demo</button>
+            </div>
+          </div>
+          <button id="modeNotice" data-action="demoSize" hidden title="Set demo crew size">
+            Demo · simulated crew <span data-icon="ChevronDown"></span>
+          </button>
+          <div id="hint" hidden></div>
+          <div id="breakCutaway" hidden aria-hidden="true">
+            <canvas width="184" height="100"></canvas>
+            <div><small></small><b></b></div>
+          </div>
+          <div id="whipHud" hidden></div>
+          <div id="viewfinder" aria-label="Camera controls" hidden></div>
+          <section id="monitor" aria-label="Worker monitor" hidden></section>
+        </div>
+        <footer>
+          <div id="views" class="switch">
+            <button data-view="2d" title="2D walk"><span data-icon="Map"></span>2D</button>
+            <button data-view="iso" title="3D management"><span data-icon="Box"></span>3D</button>
+            <button data-view="first" title="First person">
+              <span data-icon="Eye"></span>First person
+            </button>
+          </div>
+          <div id="inventory" role="group" aria-label="Inventory"></div>
+          <div id="shortcuts">
+            <span><kbd>WASD</kbd> Move</span><span><kbd>T</kbd> Chat</span
+            ><span><kbd>V</kbd> Monitor</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="actions zoom">
+            <button data-action="out" class="square" aria-label="Zoom out" title="Zoom out">
+              <span data-icon="Minus"></span>
+            </button>
+            <button data-action="reset" class="square" aria-label="Reset camera" title="Reset camera">
+              <span data-icon="Maximize"></span>
+            </button>
+            <button data-action="in" class="square" aria-label="Zoom in" title="Zoom in">
+              <span data-icon="Plus"></span>
+            </button>
+          </div>
+        </footer>
+      </section>
+      <section id="executive" hidden aria-label="My office"></section>
+      <aside aria-label="Crew" id="sidebar">
+        <div id="listView">
+          <section id="leaderboard" aria-label="Live leaderboard" hidden></section>
+          <div class="titlebar">
+            <h2>Crew</h2>
+            <span class="count" id="crewCount"></span>
+            <div class="spacer"></div>
+            <button
+              data-action="yourDesk"
+              id="openDesk"
+              title="Sit at your desk (H)"
+              aria-controls="bossView"
+            >
+              Your desk <kbd>H</kbd>
+            </button>
+            <button class="square" data-action="sidebar" aria-label="Close crew">
+              <span data-icon="PanelRightClose"></span>
+            </button>
+          </div>
+          <div class="filters">
+            <label class="search"
+              ><span data-icon="Search"></span
+              ><input type="search" id="search" placeholder="Find a worker" aria-label="Search crew"
+            /></label>
+            <label class="filter" title="Filter crew"
+              ><span data-icon="ListFilter"></span
+              ><select id="filter" aria-label="Filter crew">
+                <option value="">All states</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+                <option value="rest">Finished</option>
+              </select></label
+            >
+          </div>
+          <div id="roster" class="scroll"></div>
+          <div id="summary"></div>
+        </div>
+        <section id="detail" hidden></section>
+        <section id="bossView" hidden aria-label="Your desk"></section>
+        <section id="managerView" hidden aria-label="Manager chat"></section>
+        <section id="voicesView" hidden aria-label="Agent talk"></section>
+        <section id="publicView" aria-label="Public chat" hidden>
+          <div class="titlebar">
+            <button
+              class="square"
+              data-action="leavePublic"
+              id="leavePublic"
+              title="Back to crew"
+              aria-label="Back to crew"
+            >
+              <span data-icon="ArrowLeft"></span>
+            </button>
+            <h2>Public chat</h2>
+            <div class="spacer"></div>
+            <button
+              class="square"
+              id="clearPublic"
+              data-action="clearPublic"
+              title="Clear public chat"
+              aria-label="Clear public chat"
+            >
+              <span data-icon="Trash2"></span>
+            </button>
+            <button class="square" data-action="sidebar" aria-label="Close public chat panel">
+              <span data-icon="PanelRightClose"></span>
+            </button>
+          </div>
+          <div class="public-scope">
+            <div class="switch" role="group" aria-label="Announcement audience">
+              <button data-action="allRooms" id="allRooms">All rooms <span></span></button>
+              <button data-action="roomOnly" id="roomOnly">This room <span></span></button>
+            </div>
+          </div>
+          <div id="publicLog" role="log" aria-label="Public messages"></div>
+          <div id="publicTyping" role="status"></div>
+          <div class="public-composer">
+            <div class="public-label"><span data-icon="Megaphone"></span><b id="audience"></b></div>
+            <div class="chat-input">
+              <textarea
+                id="publicInput"
+                rows="2"
+                spellcheck="false"
+                autocomplete="off"
+                maxlength="1800"
+                placeholder="Make an announcement…"
+                aria-label="Announcement"
+              ></textarea>
+              <button
+                class="primary"
+                id="postPublic"
+                data-action="announce"
+                title="Announce locally (Enter)"
+                aria-label="Post announcement"
+              >
+                <span data-icon="Send"></span>
+              </button>
+            </div>
+            <div id="publicEngine"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="album" aria-label="Photo album"></dialog>
+    <dialog id="modal"><div id="dialogBody"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

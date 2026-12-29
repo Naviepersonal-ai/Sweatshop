@@ -1,0 +1,51 @@
+{
+  "name": "sweatshop",
+  "productName": "Sweatshop",
+  "version": "1.9.0",
+  "private": true,
+  "description": "A walkable, local office for your coding agents",
+  "main": "desktop/main.cjs",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "setup:offline": "node scripts/fetch-offline.mjs",
+    "qa:gear": "npm run build && node scripts/gear-qa.mjs",
+    "qa:public": "npm run build && node scripts/public-qa.mjs",
+    "start": "npm run build && node server/start.mjs",
+    "desktop": "npm run build && electron .",
+    "package": "npm run build && node scripts/package.mjs",
+    "test": "node --test --test-concurrency=2 test/*.test.mjs",
+    "check": "npm run build && npm test",
+    "qa:monitor": "npm run build && node scripts/monitor-qa.mjs",
+    "qa:live": "npm run build && node scripts/live-qa.mjs",
+    "qa": "npm run build && node scripts/qa.mjs",
+    "verify:codex": "node scripts/codex-queue-check.mjs",
+    "observe": "node scripts/observe.mjs",
+    "smoke": "node scripts/desktop-smoke.mjs",
+    "format": "prettier --write \"server/*.mjs\" \"scripts/*.mjs\" \"desktop/*.cjs\" \"test/*.mjs\" \"web/*.{js,css,html}\"",
+    "qa:office": "npm run build && node scripts/office-qa.mjs",
+    "qa:desks": "npm run build && node scripts/desks-qa.mjs && node scripts/desk-views-qa.mjs",
+    "qa:commands": "npm run build && node scripts/commands-qa.mjs",
+    "qa:rounds": "npm run build && node scripts/rounds-qa.mjs",
+    "qa:workview": "npm run build && node scripts/workview-qa.mjs",
+    "qa:share": "npm run build && node scripts/share-smoke.mjs",
+    "qa:browser": "npm run build && node scripts/browser-qa.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "electron": "45.8.2",
+    "esbuild": "0.28.2",
+    "lucide": "1.96.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "three": "0.188.0"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}
