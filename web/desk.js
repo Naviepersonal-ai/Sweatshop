@@ -1,4 +1,3 @@
-import { drawMia } from './companion2d.js'
 import { avatar } from './sprites.js'
 import { active, blocked, esc, icon, pad, status } from './format.js'
 import { supervisor, duty } from './patrol.js'
@@ -8,17 +7,7 @@ const owner = { key: '__boss', name: 'You', look: 0, color: '#387687', manager: 
 
 // This panel only projects existing floor data. Neither additional desk has a
 // provider seat, an activity count or a place in the leaderboard.
-export function createOwnerDesk({
-  companion,
-  scene,
-  source,
-  floor,
-  crew,
-  order,
-  inspect,
-  summon,
-  onClose,
-}) {
+export function createOwnerDesk({ scene, source, floor, crew, order, inspect, summon, onClose }) {
   const pane = $('bossView')
   pane.innerHTML =
     '<div class="titlebar"><button data-action="stand">' +
@@ -38,14 +27,11 @@ export function createOwnerDesk({
     icon('Megaphone', 15) +
     'Announce</button></div>' +
     '<button id="bossManager" data-action="manage"></button>' +
-    '<button id="miaDesk" data-action="mia" title="Call Mia or send her home (J)"><canvas width="72" height="72" aria-hidden="true"></canvas><span><b>Mia</b><small>Girlfriend</small></span><span id="miaState"></span><kbd>J</kbd></button>' +
     '<div id="deskNumbers"></div>' +
     '<div class="deskHeading"><b>Floor monitors</b><button data-area="manager">' +
     icon('ChartNoAxesColumn', 15) +
     'Reports</button></div>' +
     '<div id="deskCrew" class="scroll"></div>'
-  const avatarCanvas = $('miaDesk').querySelector('canvas')
-  drawMia(avatarCanvas.getContext('2d'), 36, 95, 0, false, 1, 3.6)
   const isOpen = () => !pane.hidden
   function refresh() {
     if (!isOpen()) return
@@ -59,8 +45,6 @@ export function createOwnerDesk({
       el.innerHTML = markup
     }
     $('bossFloor').textContent = source() + ' · Floor ' + pad(floor() + 1)
-    $('miaDesk').setAttribute('aria-pressed', String(companion()))
-    $('miaState').textContent = companion() ? 'Following' : 'Call Mia'
     const work = order()
     render(
       'bossManager',

@@ -207,9 +207,6 @@ try {
   await page.locator('#bossManager').filter({ hasText: 'Desk duty' }).waitFor()
   assert.equal(await page.locator('#deskCrew .deskRow').count(), 5)
   assert.match(await page.innerText('#deskNumbers'), /5 \/ 20/)
-  await page.waitForSelector('#miaDesk[aria-pressed="true"]')
-  await page.keyboard.press('j')
-  await page.waitForSelector('#miaDesk[aria-pressed="false"]')
   await page.keyboard.press('h')
   await page.locator('#bossView').waitFor({ state: 'hidden' })
   await page.keyboard.press('m')
@@ -223,7 +220,9 @@ try {
     'Desktop game orders passed · local voice bridge, escorted entry, dismissal, patrol pause, both desks, firing and rehiring Ellis'
   )
   await callMenu('Keyboard controls')
-  await page.locator('dialog[open]').waitFor()
+  const controls = page.locator('dialog[open] kbd')
+  await controls.filter({ hasText: /^H$/ }).waitFor()
+  assert.equal(await controls.filter({ hasText: /^J$/ }).count(), 0)
   await page.keyboard.press('Escape')
   // The native bridge ignores menu requests while a modal is still open.
   await page.locator('dialog[open]').waitFor({ state: 'detached' })
@@ -314,6 +313,7 @@ try {
   const bounds = JSON.parse(readFileSync(join(data, 'window.json'), 'utf8'))
   assert.ok(bounds.width >= 750 && bounds.height >= 530)
   const game = readFileSync(join(data, 'game.json'), 'utf8')
+  assert.deepEqual(JSON.parse(game).closedLive, [closedID])
   assert.ok(
     !/PRIVATE_TEST_PAYLOAD|desk-chat-qa-marker|office mascot|pizza party|demo keyboard|codex:|claude:|gemini:/i.test(
       game
@@ -330,9 +330,7 @@ try {
   assert.equal(await again.locator('#leaderboard .board-lead .board-calls').textContent(), '4')
   await again.keyboard.press('3')
   await inspectSelfie(again, selfieID)
-  await again.keyboard.press('h')
-  await again.waitForSelector('#miaDesk[aria-pressed="false"]')
-  await again.keyboard.press('h')
+  assert.deepEqual(await again.evaluate(() => window.officeGame.read().closedLive), [closedID])
   assert.equal(await again.locator('#rooms [data-room="codex:batch"]').count(), 0)
   await again.click('#summonRooms')
   await again.click('[data-summon-room="codex:batch"]')
@@ -345,7 +343,7 @@ try {
       (packaged ? 'packaged' : 'development') +
       ' · ' +
       facts.displays +
-      ' display(s) · auto-discovery, leaderboard, offline finish across restart, Mia and closed tabs, isolated renderer, native menus, relay probes, cameras, persisted JPEG selfie, live monitor, local chat, tray and shutdown'
+      ' display(s) · auto-discovery, leaderboard, offline finish and closed tabs across restart, isolated renderer, native menus, relay probes, cameras, persisted JPEG selfie, live monitor, local chat, tray and shutdown'
   )
 } catch (error) {
   console.error(

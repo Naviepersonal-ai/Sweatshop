@@ -2,7 +2,7 @@
 
 An **office** represents one root session. The office follows the session across camera changes and keeps its own desk assignments. Two Codex sessions in one repository get two tabs, as do a Claude Code session and a Gemini CLI session. A child belongs to its root's tab even if the child uses a different working directory. The project selector filters these tabs.
 
-This document describes the component boundaries and integration rules. [The shared contract](docs/contract.md) defines the data shapes. [Verification results](TESTING.md) distinguish tested connections from provider-dependent behavior.
+This document describes the component boundaries and integration rules. [The shared contract](contract.md) defines the data shapes. [Verification results](../TESTING.md) distinguish tested connections from provider-dependent behavior.
 
 ## Live discovery and ranking
 
@@ -68,7 +68,7 @@ flowchart TB
     Shell --> QA
 ```
 
-Arrows indicate dependencies between work areas. The [role reports](docs/reports/) record individual assignments and checks.
+Arrows indicate dependencies between work areas. The [role reports](reports/) record individual assignments and checks.
 
 | Area | Responsibility | Keep out |
 | --- | --- | --- |

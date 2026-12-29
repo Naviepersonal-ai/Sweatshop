@@ -1,5 +1,11 @@
 # Sweatshop verification
 
+## Version 1.10 on December 29
+
+All 255 Node tests and 13 browser and Electron suites passed. The first commands run timed out after a worker was rehired. A diagnostic run and a repeat of the unchanged test both passed. The upgrade checks cover closed tabs, break history, the desk and office controls, guest selection and keyboard help.
+
+The packaged Apple Silicon app passed startup, offline chat, worker monitoring, saved photos, browser isolation and public HTTPS checks. Its ZIP passed checksum and decompression checks.
+
 ## Version 1.9 on December 29
 
 All 259 Node tests and 13 browser and Electron suites passed. The installation matched the packaged app archive, passed local signature verification and reopened its local activity service. The signed Apple Silicon build passed the desktop smoke test, including local Qwen replies, automatic discovery, monitor selection and persisted photos. In a separate temporary profile the packaged browser loaded example.com over public HTTPS. The Mac ZIP passed both checksum and decompression checks.
@@ -12,11 +18,11 @@ The new Node tests cover tool images from Claude Code, Codex and Gemini CLI fixt
 
 ## Version 1.8 on December 29
 
-All 220 Node tests passed. New cases cover the five-tab threshold, project filters, storage bounds, duplicate terminal reports, upper floors, interruptions before contact, and a break starting during a dozing worker’s patrol swing. Movement tests check desk approaches, collisions and camera framing for Mia. Both renderers can react to one simultaneous group of break contacts without reporting a second hit.
+All 220 Node tests passed. New cases cover the five-tab threshold, project filters, storage bounds, duplicate terminal reports, upper floors, interruptions before contact, and a break starting during a dozing worker’s patrol swing. Both renderers can react to one simultaneous group of break contacts without reporting a second hit.
 
 Run `npm run qa:rounds` after installing the test dependencies. This isolated browser suite uses seven synthetic session snapshots. It closes a room, watches workers resume and finish while hidden, checks a second floor, replays a swing, disables and reenables automatic patrol and verifies persistence after reload. It exercises Option+R, Home, End, both Delete keys, Summon, H, J and the throne control, and checks a 390-pixel layout. The network guard rejects provider writes. Set `SWEATSHOP_PREVIEWS=1` to capture screenshots in `.local`.
 
-All ten browser suites passed. The long-list test confirmed 51 separate break records and checked that a replay at the bottom of the list remained visible after scrolling. Refresh preserved the same set of contacts. The packaged desktop test verified that an isolated profile kept Mia’s setting and its closed room across restarts. It also exercised Qwen, private and public replies, photos and manager orders. The three-room desktop fixture seeds the closed tab through the settings bridge. The seven-room browser fixture tests the visible close controls directly.
+All ten browser suites passed. The long-list test confirmed 51 separate break records and checked that a replay at the bottom of the list remained visible after scrolling. Refresh preserved the same set of contacts. The packaged desktop test verified that an isolated profile kept its closed room across restarts. It also exercised Qwen, private and public replies, photos and manager orders. The three-room desktop fixture seeds the closed tab through the settings bridge. The seven-room browser fixture tests the visible close controls directly.
 
 The Apple Silicon ZIP passed checksum and decompression checks. The installation passed signature verification, matched the packaged app archive and reopened the local activity service.
 

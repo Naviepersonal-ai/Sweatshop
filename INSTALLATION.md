@@ -1,8 +1,8 @@
-# Install Sweatshop 1.9.0
+# Install Sweatshop 1.10.0
 
 ## Apple Silicon Mac
 
-1. On this Mac, launch **Sweatshop** from Spotlight or open `~/Applications/Sweatshop.app`. For a fresh copy, use `release/Sweatshop-darwin-arm64/Sweatshop.app` or expand [Sweatshop-mac-arm64.zip](release/Sweatshop-mac-arm64.zip). Move the app to its permanent location before adding hooks.
+1. On this Mac, launch **Sweatshop** from Spotlight or open `~/Applications/Sweatshop.app`. For a fresh copy, use `release/Sweatshop-darwin-arm64/Sweatshop.app` or expand `release/Sweatshop-mac-arm64.zip` after packaging. Move the app to its permanent location before adding hooks.
 2. The app includes its own runtime and opens in **Live**. Leave your coding client running and select **Live** again for an immediate scan. **Demo** shows a separate simulated crew.
 3. Use **Connect** for optional provider integrations. CLI detection checks the environment path and common macOS directories. Desktop and Terminal paths can differ. Live can find local records even if the app cannot locate a CLI executable.
 4. Closing the window normally hides the office in the menu bar. Use its icon to show the window. **Quit Sweatshop** stops the local service. The app remembers window placement and keeps the office available without an IDE.
@@ -34,8 +34,6 @@ Press **H** or click **Your desk** to sit down and check the floor monitors. Pre
 While seated, press **U**, select **Browser & games** or click your own monitor. **Inbox Dash** runs offline. Google search, Wikipedia, Scratch games and other websites need an internet connection. Opening the panel alone loads no websites. **Esc** returns from a game or embedded page to the start page. Press **Esc** there to return to your desk.
 
 On Mac, the desk browser uses a separate, temporary session for public HTTPS sites. It blocks pop-ups, downloads, local services and site permission requests. Some sites may require features it blocks. Use **⌘L** to focus the address bar. Returning home or hiding or minimizing the office closes the web page. In the web version, links and searches open in a new tab under your regular browser’s settings.
-
-Mia follows you by default in 2D and 3D. Press **J** or click **Mia** at your desk or in **My office** to send her home or call her back.
 
 Press **M** or click Ellis’s desk. His controls include **Send to desk**, **Cuff**, **Whip** and **Fire**. With Manager open, **Q** targets Ellis. His desk stays accessible after firing so you can choose **Rehire**. Live and Demo track his status separately until you quit or reload. Changing the demo crew size resets Demo only. Press **Esc** to leave a text field, then **?** for keyboard help.
 
@@ -127,7 +125,7 @@ Hook configurations are user-scoped and can report events across your local proj
 
 Data is stored under `~/.agent-hq` by default. `AGENT_HQ_HOME` selects an alternate app data location. Keep that directory private. The live database contains IDs, a project folder name and path fingerprint, role, seat, appearance, event types, tool categories, timing and outcomes. The default retention period is 30 days. **Connect** can change the period to 1–365 days and immediately purge expired event history and inactive workers. There is no online Sweatshop account.
 
-The desktop profile’s `game.json` stores only Mia’s on/off setting and opaque IDs for closed tabs (separate for Live and Demo) and Live breaks that already had a swing. Demo breaks stay in memory. The browser saves these preferences in local storage for its current origin, so a port change can reset them.
+The desktop profile’s `game.json` stores only opaque IDs for closed tabs (separate for Live and Demo) and Live breaks that already had a swing. Demo breaks stay in memory. The browser saves these preferences in local storage for its current origin, so a port change can reset them.
 
 The browser client uses an authenticated local link. Do not share it. Run only one service per data directory so hook commands reach the intended instance. The app never grants a shell to its frontend. The source still includes authenticated agent control integrations for explicit developer tests. The office chat UI never invokes them.
 

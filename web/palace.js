@@ -1,7 +1,6 @@
 // The chamber has a fixed vertical pixel grid. Taller or wider windows reveal
 // different amounts of the city, while the chair and desk keep their proportions.
 import { person, makeCrown } from './sprites.js'
-import { drawMia, restingMia } from './companion2d.js'
 
 const H = 240
 const king = { look: 0, color: '#387687', manager: true }
@@ -15,7 +14,7 @@ const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 
 // Build the architecture at native resolution once, with the origin at the
 // centre of the back wall. Deliberate stair steps keep curved edges crisp.
-function furnish(w, height, top, companion) {
+function furnish(w, height, top) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = height
@@ -346,19 +345,9 @@ function furnish(w, height, top, companion) {
   jewel(0, 44, 7, '#1a555d')
   jewel(0, 43, 5, '#28c3ab')
   jewel(-2, 42, 2, '#cffff0')
-  // Slide the desk toward the camera to expose the extended seat and lap.
-  const deskShift = companion ? 35 : 0
-  if (companion) {
-    frame(-63, 151, 120, 33, ink, gold, brass)
-    frame(-67, 147, 124, 22, ink, gold, '#711839', '#cb3650')
-    r(-63, 150, 115, 3, '#ef5e58')
-    r(-64, 161, 118, 4, '#961b42')
-    frame(-66, 166, 123, 7, ink, glint, gold, brass)
-    for (let i = -60; i < 55; i += 9) jewel(i, 163, 1, glint)
-  }
   // A walnut writing desk with brass handles, fluting, a central royal seal
   // and two deep leather inlays, leaving the sitter's hands visible.
-  disc(0, 185 + deskShift, 101, 12, '#2c102994')
+  disc(0, 185, 101, 12, '#2c102994')
   // Keep the desktop, lamp and quill on one small foreground layer. When
   // the boss rounds the corner they pass behind all three together.
   const desk = document.createElement('canvas')
@@ -429,31 +418,27 @@ function furnish(w, height, top, companion) {
   jewel(37, 138, 4, gold)
   jewel(37, 138, 2, '#ffeaa3')
   r(47, 145, 2, 1, '#94ffce')
-  return { room: canvas, desk, deskShift, companion }
+  return { room: canvas, desk }
 }
 
-function approachThrone(c, progress, half, bottom, t, { companion, deskShift }) {
-  // Round opposite desk legs, then turn towards the chair. Leave room for
-  // each sprite even in portrait windows.
+function approachThrone(c, progress, half, bottom, t) {
+  // Round the left desk leg before turning towards the chair.
   const aisle = Math.min(112, half - 20)
   const approach = clamp(progress / 0.37, 0, 1)
   const turn = clamp((progress - 0.37) / 0.22, 0, 1)
   const cross = clamp((progress - 0.5) / 0.38, 0, 1)
   const x = -aisle + (aisle - 42) * (1 - approach) ** 2
-  const turnY = 196 + deskShift
+  const turnY = 196
   const y = 153 + (turnY - 153) * (1 - turn) ** 2 + (bottom + 36 - turnY) * (1 - approach)
   const across = cross ** 2 * (3 - 2 * cross)
   const dir = progress < 0.47 ? -1 : 1
-  if (companion) {
-    drawMia(c, x + (aisle - 26) * across, y, t, true, dir, 3)
-    person(c, -x - (aisle - 13) * across, y, king, t, true, false, -dir, 3)
-  } else person(c, x + aisle * across, y, king, t, true, false, dir, 3)
+  person(c, x + aisle * across, y, king, t, true, false, dir, 3)
 }
 
 let chamber, crown, stage
 export function drawPalace(
   ctx,
-  { width, height, guest, time = 0, arrival = 1, leaving = false, entry = 1, companion = false }
+  { width, height, guest, time = 0, arrival = 1, leaving = false, entry = 1 }
 ) {
   if (width <= 0 || height <= 0) return { x: 0, y: 0 }
   // Preserve the full throne in portrait windows. Extend the carpet below it.
@@ -462,13 +447,8 @@ export function drawPalace(
   const rows = Math.min(2048, Math.ceil(height / scale))
   const top = round((rows - H) * 0.35)
   const w = half * 2
-  if (
-    !chamber ||
-    chamber.room.width !== w ||
-    chamber.room.height !== rows ||
-    chamber.companion !== companion
-  ) {
-    chamber = furnish(w, rows, top, companion)
+  if (!chamber || chamber.room.width !== w || chamber.room.height !== rows) {
+    chamber = furnish(w, rows, top)
     stage ??= document.createElement('canvas')
     stage.width = w
     stage.height = rows
@@ -484,8 +464,8 @@ export function drawPalace(
   const progress = clamp(entry, 0, 1)
   const seated = progress >= 0.88
   const behind = progress >= 0.47 && !seated
-  if (behind) approachThrone(c, progress, half, rows - top, t, chamber)
-  if (!companion) c.drawImage(chamber.desk, -88, 110)
+  if (behind) approachThrone(c, progress, half, rows - top, t)
+  c.drawImage(chamber.desk, -88, 110)
   const bob = round((1 + Math.sin(t * 3)) * 0.35)
   crown ??= makeCrown()
   if (seated) {
@@ -493,37 +473,23 @@ export function drawPalace(
     // crown onto the small gold circlet worn on the floor.
     const settle = 1 - ((1 - progress) / 0.12) ** 2
     const lift = round(5 * (1 - settle))
-    const seat = companion ? 13 : 0
     c.save()
     c.beginPath()
-    c.rect(seat - 25, 58, 50, companion ? 93 : 84)
+    c.rect(-25, 58, 50, 84)
     c.clip()
-    person(c, seat, 158 - lift, king, t, false, false, companion ? -1 : 1, 3)
+    person(c, 0, 158 - lift, king, t, false, false, 1, 3)
     c.restore()
     const size = round(25 * settle)
-    if (size) c.drawImage(crown, seat - size, 65 - 3 * bob - 3 * lift, 2 * size + 1, round(30 * settle))
-    if (companion) {
-      // The king's trousers and knees support the resting pose.
-      for (const x of [seat - 16, seat + 2]) {
-        c.fillStyle = '#302738'
-        c.fillRect(x, 143 - lift, 16, 30)
-        c.fillStyle = '#59617b'
-        c.fillRect(x + 3, 146 - lift, 10, 30)
-        c.fillStyle = '#78839b'
-        c.fillRect(x + 3, 146 - lift, 10, 4)
-      }
-      restingMia(c, t, lift)
-    }
+    if (size) c.drawImage(crown, -size, 65 - 3 * bob - 3 * lift, 2 * size + 1, round(30 * settle))
   }
-  if (companion) c.drawImage(chamber.desk, -88, 110 + chamber.deskShift)
-  if (!seated && !behind) approachThrone(c, progress, half, rows - top, t, chamber)
+  if (!seated && !behind) approachThrone(c, progress, half, rows - top, t)
   for (const [i, [x, y]] of [
     [-50, 66],
     [0, 40],
     [42, 123],
-    [-76, 117 + chamber.deskShift],
-    [companion ? 27 : 14, 85 - 3 * bob],
-    [75, 148 + chamber.deskShift],
+    [-76, 117],
+    [14, 85 - 3 * bob],
+    [75, 148],
   ].entries()) {
     if (i === 4 && !seated) continue
     const glow = Math.sin(t * 1.95 + i * 1.63)

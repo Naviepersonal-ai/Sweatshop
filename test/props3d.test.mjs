@@ -152,6 +152,50 @@ test('3D camera hides the hand on capture and frames four distinct poses with he
   assert.equal(new Set(projected).size, 4)
 })
 
+test('the break cutaway briefly poses only requested workers without any gear action or callback', () => {
+  const scene = new THREE.Scene()
+  const people = createPeople(scene, {
+    desks: [
+      { x: 0, z: 0 },
+      { x: 4, z: 0 },
+    ],
+  })
+  const props = createGear3D(scene, people, { impact: assert.fail, managerImpact: assert.fail })
+  const agents = [0, 1].map((seat) =>
+    Object.freeze({ key: 'w' + seat, room: 'office', seat, look: 0, color: '#baa3ff', state: 'editing' })
+  )
+  const camera = new THREE.PerspectiveCamera()
+  const draw = (t, dt, reduced = false) => {
+    people.update(t, dt, agents, null, camera)
+    props.draw({ camera, fp: { x: 0, z: 8.35, yaw: 0 }, first: false, t, dt, reduced })
+  }
+  props.sync({}, 'office', agents)
+  draw(1, 0.03)
+  const eyes = (seat) => scene.getObjectByName('Desk ' + (seat + 1)).getObjectByName('eyes').scale.y
+  props.breakImpact(['w0', 'w0', 'missing'])
+  draw(1.1, 0.1)
+  assert.ok(eyes(0) < 0.25 && eyes(0) > 0)
+  assert.equal(eyes(1), 1)
+  assert.equal(scene.getObjectByName('Whip cord').visible, false)
+  assert.equal(props.managerActive(), false)
+  draw(1.4, 0.3)
+  assert.equal(eyes(0), 1)
+  assert.equal(props.active(), false)
+  props.breakImpact(['w0', 'w1'])
+  draw(1.5, 0.1, true)
+  assert.equal(eyes(0), 1)
+  assert.equal(eyes(1), 1)
+  assert.equal(props.active(), false)
+  scene.getObjectByName('Desk 2').visible = false
+  props.breakImpact(['w1'])
+  assert.equal(props.active(), false)
+  props.breakImpact(['w0'])
+  props.sync({}, 'elsewhere', [])
+  assert.equal(props.active(), false)
+  props.dispose()
+  people.dispose()
+})
+
 test('the free hand stays in selfie frame across narrow and wide windows, including at maximum zoom', (t) => {
   const { props, camera, agents, frame, scene } = rig(t)
   for (const aspect of [0.7, 1, 1.32, 1.5, 1.65, 2.2])

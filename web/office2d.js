@@ -14,7 +14,6 @@ import {
   doorway,
 } from './studio.js'
 import { makeCrown, person } from './sprites.js'
-import { drawMia } from './companion2d.js'
 import { contactTime, swingLength, whipPose, heldProp, portrait } from './props2d.js'
 import { createSpeech, covered } from './speech.js'
 import { active, colors, pad, fitName } from './format.js'
@@ -138,85 +137,6 @@ function followPath(walker, path, remaining) {
   }
 }
 
-// Replay just the last few steps. A direct chase cuts through desk corners,
-// especially on a sprint or when the player turns into the doorway.
-export function createFollower(player) {
-  const gap = 64
-  const clear = (a, b) =>
-    !boxes.some(
-      ([l, t, r, bottom]) =>
-        Math.max(a.x, b.x) > l &&
-        Math.min(a.x, b.x) < r &&
-        Math.max(a.y, b.y) > t &&
-        Math.min(a.y, b.y) < bottom
-    )
-  function beside(from) {
-    // Try the open aisle first, then the narrow gaps beside the planters.
-    for (const [offset, stagger] of [
-      [gap, 0],
-      [50, 0],
-      [34, 18],
-    ]) {
-      const dx = offset * player.dir
-      const offsets = stagger
-        ? [
-            [-dx, stagger],
-            [dx, stagger],
-            [-dx, -stagger],
-            [dx, -stagger],
-          ]
-        : [
-            [-dx, 0],
-            [dx, 0],
-            [0, offset],
-            [0, -offset],
-          ]
-      const spots = offsets
-        .map(([x, y]) => ({ x: player.x + x, y: player.y + y }))
-        .filter((p) => passable(p.x, p.y) && clear(p, player) && clear(p, from))
-      if (spots.length) return spots.sort((a, b) => distance(from, a) - distance(from, b))[0]
-    }
-  }
-  const mia = { ...(beside(player) || player), walking: false, dir: player.dir, step }
-  const trail = [{ x: player.x, y: player.y }]
-  let still = 0,
-    spacing = gap
-  function step(dt) {
-    if (!dt) return
-    const end = trail.at(-1)
-    const { x, y } = player
-    const separation = distance(player, mia)
-    if (x !== end.x || y !== end.y) {
-      still = 0
-      spacing = gap
-      if (separation <= gap && clear(mia, player)) trail.length = 0
-      else if (!clear(end, player)) {
-        // A single frame can include the turn at the end of an aisle.
-        trail.push(passable(x, end.y) ? { x, y: end.y } : { x: end.x, y })
-      }
-      trail.push({ x, y })
-    } else if (still < 0.2) {
-      still += dt
-      // Leave the player free to double back. Step aside if they stop here.
-      if (still >= 0.2 && separation < 48) {
-        const spot = beside(mia) || beside(player)
-        if (spot) {
-          if (clear(mia, spot)) trail.length = 0
-          trail.push(spot, { x, y })
-          spacing = distance(spot, player)
-        }
-      }
-    }
-    let excess = -spacing
-    for (let i = 0; i < trail.length; i++) excess += distance(i ? trail[i - 1] : mia, trail[i])
-    const travel = Math.min(380 * dt, excess < 1 ? excess : excess * Math.min(1, dt * 11))
-    mia.walking = travel > 0.1
-    if (travel > 0) followPath(mia, trail, travel)
-    if (!mia.walking && Math.abs(x - mia.x) > 2) mia.dir = Math.sign(x - mia.x)
-  }
-  return mia
-}
-
 function animateArrival(entry, dt) {
   entry.delay -= dt
   if (entry.delay <= 0) followPath(entry, entry.path, dt * (entry.guest || entry.returning ? 324 : 265))
@@ -292,7 +212,6 @@ export function create2D(canvas, callbacks) {
     last = 0,
     nearest = null
   const player = { ...spawn, dir: 1 }
-  let mia
   const reflex = createReflex()
   let trip = null,
     returning = false,
@@ -656,7 +575,7 @@ export function create2D(canvas, callbacks) {
       callbacks.impact?.(action.seat, action.key)
     }
   }
-  function update({ agents, selectedKey: key, room, speech, gear: nextGear = {}, order, companion }) {
+  function update({ agents, selectedKey: key, room, speech, gear: nextGear = {}, order }) {
     agents = agents.filter((a) => !a.dismissed)
     if (
       trip &&
@@ -715,7 +634,6 @@ export function create2D(canvas, callbacks) {
       aperture = 0
       orderSwing = null
       Object.assign(player, spawn)
-      mia = null
       zoom = 1
       path = []
       arrivals.clear()
@@ -724,8 +642,6 @@ export function create2D(canvas, callbacks) {
       first = true
       keys.clear()
     }
-    if (companion) mia ??= createFollower(player)
-    else mia = null
     const before = new Set([...people.values()].map((a) => a.key))
     people.clear()
     for (const a of agents) {
@@ -825,7 +741,6 @@ export function create2D(canvas, callbacks) {
     const wasAtDoor = inDoor(player),
       walk = move(dt),
       t = elapsed
-    mia?.step(dt)
     // A movement key can interrupt the return path at the threshold. Only
     // crossing into the doorway should open it again.
     if (
@@ -951,7 +866,6 @@ export function create2D(canvas, callbacks) {
     }
     const patrolAt = ellis()
     const aisle = [player, ...[...arrivals.values()].filter((e) => e.guest || e.returning)]
-    if (mia) aisle.push(mia)
     if (!dismissed) aisle.push(patrolAt)
     const boxes = balloons.draw(now, width, height, headPosition)
     const obscured = boxes.length
@@ -972,7 +886,6 @@ export function create2D(canvas, callbacks) {
         )
       }
     }
-    if (mia && !selfie) drawMia(c, mia.x, mia.y, t, mia.walking, mia.dir)
     if (!dismissed)
       drawSupervisor(
         c,
@@ -1002,17 +915,7 @@ export function create2D(canvas, callbacks) {
       c.setTransform(ratio, 0, 0, ratio, 0, 0)
       c.fillStyle = '#36204121'
       c.fillRect(0, 0, width, height)
-      portrait(
-        c,
-        width,
-        height,
-        manager,
-        gear.pose || 'neutral',
-        clamp(gear.zoom || 1, 1, 1.6),
-        t,
-        side,
-        !!mia
-      )
+      portrait(c, width, height, manager, gear.pose || 'neutral', clamp(gear.zoom || 1, 1, 1.6), t, side)
     } else {
       const item = shutter || trip ? null : gear.item
       person(

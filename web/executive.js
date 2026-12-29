@@ -7,7 +7,6 @@ import { supervisor, duty, offPatrol } from './patrol.js'
 
 const $ = (id) => document.getElementById(id)
 export function executiveOffice({
-  companion,
   people,
   order,
   sendTo,
@@ -28,9 +27,7 @@ export function executiveOffice({
     icon('ArrowLeft', 19) +
     '</button>' +
     icon('Crown', 20) +
-    '<h2>My office</h2><div class="spacer"></div><span id="royalMode"></span><button data-action="mia" title="Call Mia or send her home (J)" id="miaThrone">' +
-    icon('Heart', 16) +
-    'Mia <kbd>J</kbd></button></div>' +
+    '<h2>My office</h2><div class="spacer"></div><span id="royalMode"></span></div>' +
     '<div id="courtStage"><canvas id="palace" aria-label="Your private office with a gold throne overlooking the city"></canvas></div>' +
     '<div class="court-footer"><button class="secondary" id="royalPhoto">' +
     icon('Camera') +
@@ -89,7 +86,6 @@ export function executiveOffice({
         : Math.min(1, (now - start) / 1050)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const pos = drawPalace(ctx, {
-      companion: companion(),
       width,
       height,
       time: now,
@@ -209,7 +205,6 @@ export function executiveOffice({
   function refresh() {
     if (!isOpen()) return
     if (sourceMode !== mode()) return close()
-    $('miaThrone').setAttribute('aria-pressed', String(companion()))
     const a = guest()
     if (key && !a) {
       choose(null)

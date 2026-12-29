@@ -12,13 +12,12 @@ const bridge = globalThis.window?.officeGame
 const values = {}
 const limits = { closedLive: 512, closedDemo: 512, breaks: 8192 }
 function setting(key, value) {
-  if (key === 'companion' && typeof value === 'boolean') return value
   if (!Object.hasOwn(limits, key) || !Array.isArray(value)) return
   return value.slice(-limits[key]).filter((id) => typeof id === 'string' && /^[a-f0-9]{16}$/.test(id))
 }
 try {
   const saved = bridge ? bridge.read() : JSON.parse(localStorage.getItem('hq:game') || '{}')
-  for (const key of [...Object.keys(limits), 'companion']) {
+  for (const key of Object.keys(limits)) {
     const v = setting(key, saved?.[key])
     if (v !== undefined) values[key] = v
   }

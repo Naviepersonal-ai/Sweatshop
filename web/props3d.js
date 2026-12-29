@@ -257,16 +257,11 @@ function portraitStage() {
   const rim = new THREE.DirectionalLight(0xfad192, 1.75)
   rim.position.set(3, 4, -4)
   stage.add(key, rim, new THREE.HemisphereLight(0xfff7f0, 0xe9dbf7, 1.73))
-  function frame(aspect, zoom, pair) {
+  function frame(aspect, zoom) {
     lens.aspect = aspect
-    const width = pair && aspect >= 1.1 ? 2.36 : 1.89
-    const h = Math.max(
-      width / Math.max(0.25, aspect),
-      1.79 / (1 + 0.55 * (clamp(zoom || 1, 1, 1.6) - 1))
-    )
+    const h = Math.max(1.89 / Math.max(0.25, aspect), 1.79 / (1 + 0.55 * (clamp(zoom || 1, 1, 1.6) - 1)))
     // Keep the bottom cropped even when a tall window needs extra headroom.
-    const y = 2.14 - 0.35 * h
-    lens.position.set(0, pair ? Math.max(y, 0.56 * h + 0.08) : y, 1.44)
+    lens.position.set(0, 2.14 - 0.35 * h, 1.44)
     lens.fov = THREE.MathUtils.radToDeg(2 * Math.atan(h / (2 * lens.position.z)))
     lens.updateProjectionMatrix()
   }
@@ -464,7 +459,7 @@ export function createGear3D(scene, people, callbacks = {}) {
     }
     return worker ? 'swing' : 'miss'
   }
-  function draw({ camera, first, fp, dt, t, focused, capture = false, reduced = false, companion }) {
+  function draw({ camera, first, fp, dt, t, focused, capture = false, reduced = false }) {
     if (reactions) {
       if (reduced || (reactions.age += dt) >= 0.34) reactions = null
       else {
@@ -477,35 +472,14 @@ export function createGear3D(scene, people, callbacks = {}) {
     const selfie = photo && gear.selfie
     const whip = gear.item === 'whip'
     const stage = selfie ? portrait.stage : root
-    const compact = companion && selfie && camera.aspect < 1.1
-    companion?.draw(
-      {
-        camera,
-        fp: !selfie && !first && perch ? { ...perch, yaw: 0.95 } : fp,
-        dt,
-        t,
-        focused,
-        reduced,
-        compact,
-      },
-      selfie ? portrait.stage : null
-    )
     if (manager.parent !== stage) stage.add(manager)
     manager.visible = !!selfie || (!first && !focused)
     root.visible = !selfie && !focused && (!first || (!capture && (photo || whip)))
     if (selfie) {
-      portrait.frame(camera.aspect, gear.zoom, !!companion)
-      manager.position.set(
-        companion ? (compact ? 0.31 : 0.36) : -0.08 * smoothstep(camera.aspect, 1.35, 1.95),
-        0,
-        0
-      )
-      manager.rotation.y = companion ? PI - (compact ? 0.08 : 0.18) : PI
+      portrait.frame(camera.aspect, gear.zoom)
+      manager.position.set(-0.08 * smoothstep(camera.aspect, 1.35, 1.95), 0, 0)
+      manager.rotation.y = PI
       managerPose(rig, gesture, gear.pose || 'neutral', reduced ? 0 : t, 0, 0, false)
-      if (compact && (gear.pose === 'wave' || gear.pose === 'peace')) {
-        rig.limbs[0].arm.rotation.z = -1
-        rig.limbs[0].elbow.rotation.z = -2.11
-      }
       return
     }
     if (!root.visible) return

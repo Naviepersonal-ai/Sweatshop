@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { buildWorld } from './world.js'
 import { createPeople } from './characters.js'
-import { createCompanion3D } from './companion3d.js'
 import { createSpeech } from './speech.js'
 import { createGear3D } from './props3d.js'
 import { createPatrol, supervisor } from './patrol.js'
@@ -155,7 +154,6 @@ export function create3D(canvas, callbacks = {}) {
     approach = null,
     route,
     people,
-    companion,
     props,
     balloons,
     resizeObserver,
@@ -220,7 +218,6 @@ export function create3D(canvas, callbacks = {}) {
     disposeRing(selectedRing)
     disposeRing(hoverRing)
     balloons?.dispose()
-    companion?.dispose()
     props?.dispose()
     people?.dispose()
     world?.dispose()
@@ -358,22 +355,8 @@ export function create3D(canvas, callbacks = {}) {
   function cancelOffice() {
     return !stopped && entrance.cancel()
   }
-  function update({
-    agents: next = [],
-    selectedKey = null,
-    speech,
-    gear: equipment = {},
-    room,
-    order,
-    companion: following = false,
-  }) {
+  function update({ agents: next = [], selectedKey = null, speech, gear: equipment = {}, room, order }) {
     if (stopped) return
-    if (companion && (!following || floorId !== room)) {
-      companion.dispose()
-      companion = null
-    }
-    if (following)
-      companion ??= createCompanion3D(scene, (p, dx, dz) => movePlayer(p, dx, dz, world.colliders))
     agents = next.filter((a) => !a.dismissed)
     entrance.sync(room, agents)
     if (floorId !== room || equipment.item) leaveDesk()
@@ -722,7 +705,7 @@ export function create3D(canvas, callbacks = {}) {
       keys.size ||
       drag ||
       (zooming && focused === null)
-    const fps = moving ? 45 : focused !== null || (!agents.length && !selfie() && !companion) ? 12 : 30
+    const fps = moving ? 45 : focused !== null || (!agents.length && !selfie()) ? 12 : 30
     nextFrame = now + 1000 / fps - 0.5
     const dt = last ? Math.min(0.08, (now - last) / 1000) : 1 / 60
     last = now
@@ -778,7 +761,6 @@ export function create3D(canvas, callbacks = {}) {
   function updateGear(dt, capture) {
     props.draw({
       camera,
-      companion,
       first: mode === 'first',
       fp: deskPose || fp,
       dt,

@@ -312,7 +312,7 @@ export class CodexObserver {
     try {
       await once(socket, 'open')
       const init = await rpc('initialize', {
-        clientInfo: { name: 'agent_hq', title: 'Sweatshop', version: '1.9.0' },
+        clientInfo: { name: 'agent_hq', title: 'Sweatshop', version: '1.10.0' },
         capabilities: { experimentalApi: true },
       })
       // Restrict the experimental queue contract to the validated server build.

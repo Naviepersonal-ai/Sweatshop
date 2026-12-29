@@ -34,7 +34,6 @@ test('only the trusted office can read or change settings in its profile across 
   const profile = tempProfile(t)
   const game = launch(profile)
   const settings = {
-    companion: false,
     closedLive: [preferenceId('claude:private-room')],
     closedDemo: [preferenceId('codex:c1')],
     breaks: [preferenceId('claude:private-room:worker:123')],
@@ -42,7 +41,6 @@ test('only the trusted office can read or change settings in its profile across 
   assert.deepEqual(game.read(), {})
   for (const [key, value] of Object.entries(settings)) game.save(key, value)
   assert.deepEqual(game.read({}), {})
-  game.save('companion', true, {})
   game.save('closedLive', [], {})
   assert.deepEqual(game.read(), settings)
   assert.deepEqual(readdirSync(profile), ['game.json'])
@@ -51,13 +49,12 @@ test('only the trusted office can read or change settings in its profile across 
   assert.deepEqual(launch(tempProfile(t)).read(), {})
 })
 
-test('game IPC accepts only a boolean and bounded lists of opaque IDs', (t) => {
+test('game IPC accepts only bounded lists of opaque IDs', (t) => {
   const profile = tempProfile(t)
   const game = launch(profile)
   const id = preferenceId('codex:private-session')
   for (const [key, value] of [
-    ['companion', 'false'],
-    ['companion', 1],
+    ['companion', true],
     ['history', ['private chat']],
     ['__proto__', []],
     [['closedLive'], [id]],
@@ -80,44 +77,48 @@ test('game IPC accepts only a boolean and bounded lists of opaque IDs', (t) => {
   }
 })
 
-test('invalid saved fields stay out of the renderer and subsequent writes', (t) => {
+test('retired and invalid fields are dropped without losing closed tabs or break history', (t) => {
   const profile = tempProfile(t)
   const file = join(profile, 'game.json')
+  const settings = {
+    closedLive: [preferenceId('claude:private-room')],
+    breaks: [preferenceId('claude:private-room:worker:123')],
+  }
   io.atomic(
     file,
     io.pretty({
+      ...settings,
       companion: true,
-      closedLive: ['codex:private-session'],
-      closedDemo: [],
-      breaks: 1,
+      closedDemo: ['codex:private-session'],
       chat: 'private chat',
     })
   )
   const game = launch(profile)
-  assert.deepEqual(game.read(), { companion: true, closedDemo: [] })
-  game.save('companion', false)
-  assert.deepEqual(io.readConfig(file), { companion: false, closedDemo: [] })
+  assert.deepEqual(game.read(), settings)
+  game.save('closedDemo', [])
+  assert.deepEqual(io.readConfig(file), { ...settings, closedDemo: [] })
 })
 
 test('a read-only profile keeps changes in memory and a damaged file is never overwritten', (t) => {
   const profile = tempProfile(t)
   const file = join(profile, 'game.json')
-  launch(profile).save('companion', true)
+  const closed = [preferenceId('codex:private-session')]
+  launch(profile).save('closedLive', closed)
   const game = launch(profile, {
     ...io,
     atomic() {
       throw new Error('read-only')
     },
   })
-  assert.deepEqual(game.read(), { companion: true })
-  game.save('companion', false)
-  assert.deepEqual(game.read(), { companion: false })
-  assert.deepEqual(launch(profile).read(), { companion: true })
+  assert.deepEqual(game.read(), { closedLive: closed })
+  game.save('closedLive', [])
+  assert.deepEqual(game.read(), { closedLive: [] })
+  assert.deepEqual(launch(profile).read(), { closedLive: closed })
 
   writeFileSync(file, '{')
   const damaged = launch(profile)
   assert.deepEqual(damaged.read(), {})
-  damaged.save('companion', false)
-  assert.deepEqual(damaged.read(), { companion: false })
+  damaged.save('closedLive', closed)
+  assert.deepEqual(damaged.read(), { closedLive: closed })
   assert.equal(readFileSync(file, 'utf8'), '{')
 })

@@ -1,6 +1,5 @@
 import { createStaff, workerOrder, replies } from './orders.js'
 import { createRounds } from './lounge.js'
-import { getPreference, setPreference } from './preferences.js'
 import { createManager } from './manager.js'
 import { supervisor, offPatrol } from './patrol.js'
 import { createDeskBrowser } from './desk-browser.js'
@@ -155,9 +154,7 @@ const inventory = createInventory({
       : paint(target() || worker()),
   lookup: gearTarget,
 })
-let companion = getPreference('companion', true)
 const royal = executiveOffice({
-  companion: () => companion,
   order: () => manager.order(),
   people: () => current().agents.map(paint),
   sendTo,
@@ -242,7 +239,6 @@ const rounds = createRounds({
 const browser = createDeskBrowser()
 const boss = createOwnerDesk({
   onClose: browser.close,
-  companion: () => companion,
   scene: () => scene,
   source: () => (mode === 'demo' ? 'Demo' : 'Live'),
   floor: () => floor,
@@ -251,20 +247,6 @@ const boss = createOwnerDesk({
   inspect: (a) => select(a, true),
   summon: throne,
 })
-function toggleMia() {
-  companion = !companion
-  setPreference('companion', companion)
-  boss.refresh()
-  royal.refresh()
-  updateScene()
-  toast(
-    companion
-      ? royal.isOpen()
-        ? 'Mia joined you at the throne.'
-        : 'Mia is following you.'
-      : 'Mia went home. Press J to call her back.'
-  )
-}
 function openDesk() {
   if (boss.isOpen()) return
   if ($('modal').open) close()
@@ -556,7 +538,6 @@ function showHelp() {
     ['V', 'Inspect images, code edits and activity or choose a live app window'],
     ['T', 'Talk to one character'],
     ['G', 'Open public chat and announce to the crew'],
-    ['J', 'Call Mia or send her home · also available at your desk and in My office'],
     ['H', 'Sit at your desk or stand up · click either extra desk to use it'],
     ['U', 'At your desk, open Browser & games · Esc to return'],
     ['O', 'Walk to my office · or walk through the gold door'],
@@ -715,7 +696,6 @@ function updateScene() {
       ]
   scene?.update({
     agents: byFloor().map(paint),
-    companion,
     order,
     gear: inventory.state(),
     speech: order.dismissed ? speech.filter((m) => m.key !== supervisor.key) : speech,
@@ -1598,7 +1578,6 @@ function edit() {
   }
 }
 const actions = {
-  mia: toggleMia,
   dismiss: suppress,
   summonRooms,
   summonAll,
@@ -1860,7 +1839,6 @@ window.addEventListener('keydown', (e) => {
     if (editing() || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
     const k = e.key.toLowerCase()
     if (k === 'o') leaveThrone()
-    else if (k === 'j') toggleMia()
     else if (k === 'c') royal.cuff()
     else if (k === 'm') openManager()
     else if (k === '2') royal.snap()
@@ -1923,7 +1901,6 @@ window.addEventListener('keydown', (e) => {
     boss.close()
     suppress()
   }
-  if (key === 'j') toggleMia()
   if (key === 'u' && boss.isOpen()) {
     e.preventDefault()
     browser.open()

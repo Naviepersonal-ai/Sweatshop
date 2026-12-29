@@ -224,35 +224,21 @@ test('shutter keeps a partially zoomed 2D frame without jumping to the final cro
   scene.dispose()
 })
 
-test('Mia joins floor photos and selfies without taking a seat or receiving worker actions', async (t) => {
-  const { scene, step, cells, copies, labels, impacts } = office(t)
-  const visible = (frame) => frame.some(([color]) => color === '#e492c4')
-  const show = (companion, gear = {}) => scene.update({ room: 'one', agents: [], companion, gear })
-  show(true, gear)
+test('an empty floor has no worker targets for strikes or office visits', (t) => {
+  const { scene, step, impacts, show } = office(t)
+  show([])
   step()
-  assert.ok(visible(cells))
-  assert.ok(!labels.includes('Mia'))
   assert.equal(scene.whip(), 'miss')
   assert.equal(scene.enterOffice(0), false)
   step(20)
   assert.deepEqual(impacts, [])
-  for (const selfie of [false, true]) {
-    show(true, { item: 'camera', selfie })
-    const image = scene.capture()
-    step()
-    await image
-    assert.ok(visible(copies.at(-1).cells))
-    show(false, { item: 'camera', selfie })
-    step()
-    assert.ok(!visible(cells))
-  }
   scene.dispose()
 })
 
 test('break contact briefly moves selected workers without firing another impact', (t) => {
   const { scene, step, translations, impacts } = office(t, { managerImpact: assert.fail })
   const agents = [worker(0), worker(1), worker(2)]
-  const show = (room) => scene.update({ room, agents, companion: true, order: { paused: true } })
+  const show = (room) => scene.update({ room, agents, order: { paused: true } })
   show('one')
   step(80)
   const flinches = () =>

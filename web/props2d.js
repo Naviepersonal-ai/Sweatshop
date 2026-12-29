@@ -1,5 +1,3 @@
-import { miaPortrait } from './companion2d.js'
-
 // World-space props are drawn in the same coordinates as the studio. The
 // portrait has its own, finer pixel grid for the front-facing camera.
 const ink = '#302738'
@@ -167,9 +165,9 @@ export function heldProp(c, player, t, item, action, shirt, hand = skin) {
 
 // Three-quarter, waist-up portrait. The manager wears the floor sprite's
 // gold crown, dark frames, teal jacket, pin and red tie.
-export function portrait(c, width, height, manager, pose, zoom, t, side, companion = false) {
+export function portrait(c, width, height, manager, pose, zoom, t, side) {
   const size = Math.min(height / 83, width / 153) * (1 + 0.26 * (zoom - 1))
-  const center = companion ? width / 2 - 31 * size : clamp(Math.max(40 * size, width * 0.32), width / 2)
+  const center = clamp(Math.max(40 * size, width * 0.32), width / 2)
   const shirt = manager.color
   const light = '#56a7a5',
     dark = '#214b63',
@@ -184,13 +182,6 @@ export function portrait(c, width, height, manager, pose, zoom, t, side, compani
   c.save()
   c.translate(side === 1 ? Math.round(center) : Math.round(width - center), height)
   c.scale(side * size, size)
-  if (companion) {
-    c.save()
-    c.translate(62, 0)
-    c.scale(-1, 1)
-    miaPortrait(c, pose, t)
-    c.restore()
-  }
   const bob = Math.round(Math.sin(2.4 * t))
   c.translate(0, -68 + bob)
   // The camera arm reaches beyond the lower corner of the frame.

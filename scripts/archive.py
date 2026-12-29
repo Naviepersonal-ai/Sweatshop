@@ -21,7 +21,7 @@ GROUPS = {
     ),
     "web": (
         "activity-screen.css activity-screen.js arcade.css arcade.js desk-address.js desk-browser.css desk-browser.js share.js workview.js "
-        "breaks.js companion2d.js companion3d.js lounge.js preferences.js tabs.js api.js areas.css areas.js characters.js demo.js details.js format.js index.html "
+        "breaks.js lounge.js preferences.js tabs.js api.js areas.css areas.js characters.js demo.js details.js format.js index.html "
         "desk.js entrance3d.js management.css manager.js orders.js voice.js "
         "chatter.js executive.js office.css palace.js patrol.js personality.js inventory.js inventory.css photos.js props2d.js props3d.js "
         "leaderboard.css leaderboard.js monitor.js monitor.css chat.js office-chat.js speech.js public.css logo.svg main.js office2d.js setup.js sprites.js studio.js styles.css view3d.js world.js"
@@ -36,7 +36,7 @@ GROUPS = {
     "test": (
         "activity-screen.test.mjs browser-native.test.mjs desk-address.test.mjs edit-preview.test.mjs frames.test.mjs "
         "result-stats.test.mjs share.test.mjs tool-images.test.mjs "
-        "breaks.test.mjs companion2d.test.mjs companion3d.test.mjs game.test.mjs tabs.test.mjs areas.test.mjs bridge.test.mjs characters.test.mjs codex.test.mjs control.test.mjs "
+        "breaks.test.mjs game.test.mjs tabs.test.mjs areas.test.mjs bridge.test.mjs characters.test.mjs codex.test.mjs control.test.mjs "
         "entrance3d.test.mjs orders.test.mjs voice.test.mjs "
         "live-speech.test.mjs patrol.test.mjs personality.test.mjs photos.test.mjs props2d.test.mjs props3d.test.mjs "
         "chat.test.mjs office-chat.test.mjs speech.test.mjs local-model.test.mjs offline.test.mjs monitor.test.mjs monitor-scanners.test.mjs preview.test.mjs "
@@ -47,7 +47,7 @@ GROUPS = {
     "docs/reports": " ".join(f"{i:02}.md" for i in range(1, 11)),
     "release": (
         "Executive-desk.png Executive-browser.png Inbox-Dash.png Worker-activity.png Worker-edit.png Worker-image.png "
-        "Break-patrol.png Summon-tabs.png Mia-throne.png Manager.png Agent-talk.png Your-desk.png Desks-3D.png Ellis-actions.png Throne-room.png Reaction.png Whip.png Inventory.png Selfie.png Pixel-selfie.png Photo-album.png "
+        "Break-patrol.png Summon-tabs.png Manager.png Agent-talk.png Your-desk.png Desks-3D.png Ellis-actions.png Throne-room.png Reaction.png Whip.png Inventory.png Selfie.png Pixel-selfie.png Photo-album.png "
         "Public-chat.png Private-chat.png Monitor.png Local-chat.png Leaderboard.png Live.png "
         "Architecture.pdf Office.png Overview.png Walkthrough.png Office-tour.mp4"
     ),

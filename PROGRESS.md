@@ -40,7 +40,7 @@
 ## Sweatshop 1.8.0
 
 - Installed and reopened the Apple Silicon build in `~/Applications/Sweatshop.app`. Retained version 1.7 and its release archives in `.local/backup-1.7/`.
-- Added reversible tab closing above five rooms, continuous background tracking, a live Lounge with one automatic Ellis swing per break and silent replays, and Mia’s movement, portrait and throne pose. Closed tabs, break markers and the companion setting survive desktop restarts.
+- Added reversible tab closing above five rooms, continuous background tracking and a live Lounge with one automatic Ellis swing per break and silent replays. Closed tabs and break markers survive desktop restarts.
 - Verified 220 Node tests, ten browser suites, a 51-worker break sheet, a packaged restart with the local model, the app signature and the Mac ZIP.
 
 ## Sweatshop 1.9.0
@@ -49,3 +49,9 @@
 - Added **Watch window** for local video from a window the user selects. The [window sharing checks](TESTING.md) use synthetic sources and leave the real desktop untouched.
 - Added **Browser & games** at the player’s desk with Google search, Wikipedia, Scratch games and the original offline **Inbox Dash**. The desktop browser isolates web pages from the office. The web client opens websites in a separate tab.
 - Passed 259 Node tests, 13 browser and Electron suites, the packaged app smoke test, and the public HTTPS check. Backed up 1.8, installed 1.9 on this Mac and verified startup.
+
+## Sweatshop 1.10.0
+
+- Removed the extra character from the floor, player desk, throne and selfies. The player can still summon a guest, and Ellis keeps his own desk.
+- Existing closed tabs and break history remain available after the upgrade. The obsolete preference is ignored and drops out on the next settings save.
+- Refreshed previews from isolated test profiles and verified the Mac package.

@@ -1,8 +1,8 @@
-# Sweatshop 1.9.0
+# Sweatshop 1.10.0
 
 Walk around an office of coding agents on your Mac. Each root session gets its own room tab, even when two sessions use the same provider and project. Workers keep their desk, name, outfit and activity history between launches. Each floor has 20 workstations. A 21st worker opens a second floor.
 
-On this Mac, open `~/Applications/Sweatshop.app` or search for **Sweatshop** in Spotlight. For a fresh install, **open the [Apple Silicon app](<release/Sweatshop-darwin-arm64/Sweatshop.app>)** or extract [the Mac ZIP](release/Sweatshop-mac-arm64.zip) and move the app to its permanent location. It starts in Live mode. Choose **Demo** to see a simulated crew immediately. Click the demo badge to choose 1, 10, 16, 20, 25 or 50 workers. This does not launch AI processes.
+On this Mac, open `~/Applications/Sweatshop.app` or search for **Sweatshop** in Spotlight. For a fresh install from source, follow the [build instructions](INSTALLATION.md) and move the packaged app to its permanent location. It starts in Live mode. Choose **Demo** to see a simulated crew immediately. Click the demo badge to choose 1, 10, 16, 20, 25 or 50 workers. This does not launch AI processes.
 
 [Watch the original 1.0 demo](release/Office-tour.mp4) · [3D overview](release/Overview.png) · [First person](release/Walkthrough.png) · [Installation](INSTALLATION.md) · [Tests](TESTING.md) · [Architecture](ARCHITECTURE.md)
 
@@ -28,11 +28,7 @@ Press **H** to sit down. Then press **U**, choose **Browser & games** or click y
 
 Opening the panel loads no websites. Searches go to Google when you submit them. The Mac app opens websites in a separate, sandboxed browser. Returning home closes the page. Pop-ups, downloads, device access, local servers and WebSockets are blocked. Some games and sign-in flows rely on these features. The web version opens them in a new tab. Inside the panel, **Esc** returns to the start page. Press **Esc** there to return to your desk.
 
-### Mia
-
-Mia, your character’s girlfriend, follows you by default in 2D and 3D. At the throne she reclines with her head in your lap. Press **J** or click **Mia** at **Your desk** or in **My office** to send her home or call her back. She leaves all worker seats and the guest spot available.
-
-[See Mia in the throne room](release/Mia-throne.png) · [Break patrol](release/Break-patrol.png) · [Summon closed tabs](release/Summon-tabs.png)
+[Break patrol](release/Break-patrol.png) · [Summon closed tabs](release/Summon-tabs.png)
 
 ![Your desk and the floor monitors](release/Your-desk.png)
 
@@ -163,7 +159,6 @@ The desktop window can stay hidden in the menu bar while you work. Use **Quit Sw
 | V or click a worker’s screen | Open the worker monitor. Press V again to close it. |
 | H | Sit at your desk or stand up |
 | U or click your monitor while seated | Open Browser & games |
-| J | Call Mia or send her home |
 | Alt+R (Option+R on Mac) | Focus the room tabs. Use ←/→ or Home/End to move, Enter to visit, Delete to close, Tab for other controls and Esc to leave. |
 | O | Walk to My office or return to the floor |
 | I | Summon the selected or nearby worker |

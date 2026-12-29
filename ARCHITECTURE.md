@@ -295,7 +295,7 @@ flowchart TB
 
 The standalone window and the development browser client share the service boundary. The desktop build must leave mutable data outside the application bundle. Preserve the path used by installed hook commands when upgrading, or review and reinstall those hooks. Moving or deleting an app while a configuration still points at it can interrupt observation.
 
-`web/preferences.js` derives opaque 16-digit hexadecimal IDs locally. The `officeGame` bridge in `desktop/game.cjs` accepts only Mia’s boolean setting, up to 512 closed room IDs per mode and up to 8,192 Live break IDs. It saves these to the profile’s `game.json` across loopback port changes. Browser builds use origin-scoped local storage. Demo break tracking stays in memory.
+`web/preferences.js` derives opaque 16-digit hexadecimal IDs locally. The `officeGame` bridge in `desktop/game.cjs` accepts only up to 512 closed room IDs per mode and up to 8,192 Live break IDs. It saves these to the profile’s `game.json` across loopback port changes. Browser builds use origin-scoped local storage. Demo break tracking stays in memory.
 
 ### Desk browser
 
@@ -309,7 +309,6 @@ The standalone window and the development browser client share the service bound
 
 `web/executive.js` keeps a single guest by key inside the canvas scene drawn by `web/palace.js`. The private audience shares that character’s direct conversation in the same mode. The room can save a clean `palace` JPEG through the regular album bridge. The 2D and 3D scenes own the door, collision-aware arrival and return. The interior opens only on the arrival callback.
 
-`web/companion2d.js` and `web/companion3d.js` draw Mia as a local companion. She follows the player on the floor and reclines with her head in the player’s lap at the throne. She has no worker key, seat or guest slot. **J** and the Mia buttons at the desk and throne share one setting, enabled by default.
 
 `web/orders.js` recognizes game instructions in player input. `web/main.js` and `web/manager.js` dispatch them before ordinary character generation. Character state is overlaid on a copy of a worker keyed by mode and full identity. A desk inspection or patrol strike uses a specific route and worker key. Replacing the order cancels the pending patrol swing. Only the matching contact callback wakes a character after a swing. Local dozing is independent of provider state.
 

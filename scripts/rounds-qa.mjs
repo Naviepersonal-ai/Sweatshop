@@ -107,11 +107,12 @@ try {
   await wait('#rooms .active[data-room="' + id + '"]')
   await click('[data-close-room="' + id + '"]')
   await click('[data-close-room="gemini:g2"]')
-  await press('h')
-  await wait('#miaDesk[aria-pressed=true]')
-  await shot('Following')
-  await click('#miaDesk')
-  await wait('#miaDesk[aria-pressed=false]')
+  // Simulate an upgrade with two closed tabs and an existing break history.
+  const previous = await saved()
+  await page.evaluate(
+    (settings) => localStorage.setItem('hq:game', JSON.stringify({ ...settings, companion: true })),
+    previous
+  )
   await page.reload()
   await wait('#summonRooms')
   assert.equal(await page.locator('#rooms [data-room]').count(), 5)
@@ -119,6 +120,7 @@ try {
   await click('#summonRooms')
   await click('[data-action=summonAll]')
   assert.equal(await page.locator('#rooms [data-room]').count(), 7)
+  assert.deepEqual(await saved(), { ...previous, closedLive: [] })
   const roomIds = () =>
     page.locator('#rooms [data-room]').evaluateAll((tabs) => tabs.map((tab) => tab.dataset.room))
   const rooms = await roomIds()
@@ -142,22 +144,18 @@ try {
   assert.deepEqual(await roomIds(), rooms)
   await wait('#rooms .active:focus')
   await press('h')
-  await wait('#miaDesk[aria-pressed=false]')
+  await wait('#bossManager')
+  assert.equal(await page.locator('#bossView kbd').filter({ hasText: /^J$/ }).count(), 0)
   await press('Escape')
   await page.locator('#bossView').waitFor({ state: 'hidden' })
-  await press('h')
-  await wait('#miaDesk[aria-pressed=false]')
-  await press('j')
-  await wait('#miaDesk[aria-pressed=true]')
-  await press('h')
   await press('o')
-  await wait('#miaThrone[aria-pressed=true]')
-  await page.waitForTimeout(1800)
-  await shot('Mia-throne')
-  await press('j')
-  await wait('#miaThrone[aria-pressed=false]')
-  await click('#miaThrone')
-  await wait('#miaThrone[aria-pressed=true]')
+  await wait('#inviteList')
+  assert.equal(await page.locator('#executive kbd').filter({ hasText: /^J$/ }).count(), 0)
+  await click('#visitors [data-guest="' + later.key + '"]')
+  await wait('#guestText')
+  assert.equal(await page.locator('#guestCard h2').textContent(), later.name)
+  await click('#endAudience')
+  await wait('#inviteList')
   await press('Escape')
   await page.locator('#executive').waitFor({ state: 'hidden' })
   await press('m')
@@ -191,7 +189,7 @@ try {
   assert.deepEqual((await saved()).breaks, contacts)
   assert.deepEqual(errors, [])
   console.log(
-    'Rounds passed · 7 sessions, 51-worker backlog, closed and summoned tabs, live breaks on hidden and upper floors, refresh, replay, pause, new episodes, Mia’s desk and throne switches, no provider writes'
+    'Rounds passed · 7 sessions, 51-worker backlog, closed and summoned tabs, live breaks on hidden and upper floors, refresh, replay, pause, new episodes, desk and office guests, no provider writes'
   )
 } finally {
   await browser?.close()

@@ -96,15 +96,13 @@ const hairCap = profile(10, 0.68, [
 // Parts are expressed relative to their joint, baked into the bind geometry,
 // and colored per vertex. There are no material groups or per-frame rebuilds.
 function model(look, color, material, manager = false, clipboard = false) {
-  const mia = look === 'mia'
-  const skin = manager ? 0xedb583 : mia ? 0xda9168 : complexions[look],
-    hair = manager ? 0x443040 : mia ? 0x1d1828 : hairstyles[look]
+  const skin = manager ? 0xedb583 : complexions[look],
+    hair = manager ? 0x443040 : hairstyles[look]
   const shirt = new THREE.Color(color)
   const trim = shirt.clone().multiplyScalar(0.53)
   const highlight = shirt.clone().lerp(new THREE.Color(white), 0.32)
   const hairLight = new THREE.Color(hair).lerp(new THREE.Color(0xffddba), 0.08)
-  const pants = mia ? 0x292437 : [0x283451, 0x3b2e48, 0x325171, 0x292b39][look % 4]
-  const sleeve = mia ? 0xb798ef : shirt
+  const pants = [0x283451, 0x3b2e48, 0x325171, 0x292b39][look % 4]
   const vertex = new THREE.Vector3(),
     tint = new THREE.Color(),
     rot = new THREE.Euler()
@@ -147,9 +145,8 @@ function model(look, color, material, manager = false, clipboard = false) {
   const head = joint(torso, 'neck', 0, 0.495, -0.01)
   const eyes = joint(head, 'eyes', 0, 0.173, -0.177)
   const limbs = []
-  const hoodie = !manager && (mia || [0, 3, 5].includes(look))
+  const hoodie = !manager && [0, 3, 5].includes(look)
   const glasses = manager || [1, 6, 7].includes(look)
-  const headphones = !manager && [0, 3, 5].includes(look)
   const shortSleeves = [2, 4, 6].includes(look)
   part(hip, soft, pants, 0, 0.002, 0, 0.354, 0.204, 0.239)
   part(torso, cloth, shirt, 0, 0.257, 0, 0.427, 0.444, 0.276)
@@ -162,12 +159,6 @@ function model(look, color, material, manager = false, clipboard = false) {
     part(torso, soft, trim, 0, 0.165, -0.121, 0.24, 0.102, 0.03)
     for (const s of [-1, 1])
       part(torso, box, white, 0.047 * s, 0.377, -0.139, 0.011, 0.123, 0.012, 0, 0, 0.16 * s)
-    if (mia) {
-      // A pixel heart patch matches the one on her sprite.
-      for (const s of [-1, 1]) part(torso, box, 0xff82ac, s * 0.036, 0.314, -0.153, 0.052, 0.024, 0.009)
-      for (let i = 0; i < 4; i++)
-        part(torso, box, 0xff82ac, 0, 0.292 - 0.023 * i, -0.153, 0.161 - i * 0.045, 0.024, 0.009)
-    }
   } else {
     part(torso, box, trim, 0, 0.265, -0.134, 0.024, 0.341, 0.013)
     for (const s of [-1, 1]) {
@@ -190,15 +181,15 @@ function model(look, color, material, manager = false, clipboard = false) {
   // Warm carved faces with hair, brows, cheeks and a blink joint.
   part(head, soft, skin, 0, 0.184, 0, 0.4, 0.401, 0.355)
   part(head, soft, skin, 0, 0.132, -0.183, 0.047, 0.048, 0.046)
-  part(head, box, 0x6c3931, 0, 0.082, -0.177, manager || mia ? 0.077 : 0.045, 0.012, 0.011)
-  if (manager || mia)
+  part(head, box, 0x6c3931, 0, 0.082, -0.177, manager ? 0.077 : 0.045, 0.012, 0.011)
+  if (manager)
     for (const s of [-1, 1])
       part(head, box, 0x6c3931, 0.042 * s, 0.088, -0.177, 0.024, 0.013, 0.012, 0, 0, 0.56 * s)
   for (const s of [-1, 1]) {
     part(head, orb, skin, 0.204 * s, 0.158, 0.006, 0.083, 0.106, 0.075)
     part(eyes, soft, ink, 0.084 * s, 0, 0, 0.034, 0.058, 0.022)
     part(eyes, box, white, 0.084 * s - 0.004, 0.01, -0.013, 0.01, 0.012, 0.008)
-    part(head, box, hair, 0.084 * s, mia ? 0.216 : 0.223, -0.18, 0.067, 0.014, 0.011, 0, 0, 0.085 * s)
+    part(head, box, hair, 0.084 * s, 0.223, -0.18, 0.067, 0.014, 0.011, 0, 0, 0.085 * s)
     if (!glasses)
       part(
         head,
@@ -229,26 +220,7 @@ function model(look, color, material, manager = false, clipboard = false) {
   for (const s of [-1, 1]) {
     part(head, soft, hair, s * 0.191, 0.242, -0.009, 0.044, 0.127, 0.215)
   }
-  if (mia) {
-    // Long locks, swept bangs and streaks. The hoops are part of the same
-    // skinned draw call and move with her ears when she turns her head.
-    const hoop = new THREE.TorusGeometry(1, 0.19, 5, 14).toNonIndexed().attributes.position.array
-    const mauve = 0xbc7fac
-    part(head, cloth, hair, 0, -0.011, 0.169, 0.463, 0.696, 0.185, -0.09)
-    for (const s of [-1, 1]) {
-      part(head, cloth, hair, s * 0.187, -0.026, 0.084, 0.129, 0.691, 0.235, -0.12, 0, s * 0.026)
-      part(head, cloth, mauve, s * 0.16, -0.036, 0.23, 0.039, 0.628, 0.052, -0.115, 0, 0.11 * s)
-      part(head, soft, hair, s * 0.181, 0.169, -0.106, 0.07, 0.281, 0.161, 0.05, 0, s * 0.13)
-      part(head, hoop, gold, s * 0.23, 0.083, -0.144, 0.036, 0.047, 0.036, 0, -0.26 * s)
-      part(head, orb, gold, s * 0.223, 0.13, -0.141, 0.028, 0.028, 0.03)
-    }
-    part(head, soft, hair, 0.061, 0.314, -0.146, 0.296, 0.136, 0.142, 0, 0, -0.31)
-    part(head, soft, hair, -0.128, 0.307, -0.138, 0.153, 0.142, 0.123, 0, 0, 0.53)
-    part(head, soft, mauve, 0.113, 0.316, -0.203, 0.16, 0.036, 0.034, 0, 0, -0.49)
-    part(head, soft, mauve, 0.184, 0.174, -0.18, 0.027, 0.224, 0.03, 0, 0, 0.081)
-    for (let i = 0; i < 2; i++)
-      part(head, box, gold, -0.151, 0.241 + i * 0.026, -0.195, 0.062, 0.012, 0.013, 0, 0, 0.39)
-  } else if (look === 0 || look === 2 || look === 7) {
+  if (look === 0 || look === 2 || look === 7) {
     for (const s of [-1, 0, 1]) {
       part(
         head,
@@ -319,7 +291,7 @@ function model(look, color, material, manager = false, clipboard = false) {
       part(head, band, gold, 0.177 * s, 0.005, 0.147, 0.09, 0.033, 0.092)
     }
   }
-  if (headphones) {
+  if (hoodie) {
     const bandY = look === 5 ? 0.475 : look === 3 ? 0.496 : 0.443
     part(head, soft, ink, 0, bandY, 0.006, 0.381, 0.04, 0.089)
     for (const s of [-1, 1]) {
@@ -340,53 +312,21 @@ function model(look, color, material, manager = false, clipboard = false) {
     part(shin, band, white, 0, -0.414, 0, 0.117, 0.063, 0.127)
     part(foot, soft, white, 0, -0.055, -0.059, 0.161, 0.048, 0.278)
     part(foot, soft, ink, 0, -0.01, -0.059, 0.163, 0.119, 0.272)
-    part(foot, box, mia ? sleeve : highlight, 0.077 * s, -0.007, -0.057, 0.014, 0.021, 0.105)
-    if (mia) {
-      part(thigh, box, sleeve, s * 0.076, -0.191, 0, 0.012, 0.425, 0.028, 0, 0, -s * 0.02)
-      part(shin, box, sleeve, s * 0.064, -0.178, 0, 0.012, 0.372, 0.028, 0, 0, -s * 0.02)
-      for (let i = 0; i < 3; i++)
-        part(foot, box, white, 0, 0.048, -0.083 - i * 0.022, 0.094, 0.012, 0.011)
-    }
+    part(foot, box, highlight, 0.077 * s, -0.007, -0.057, 0.014, 0.021, 0.105)
     const arm = joint(torso, 'shoulder' + tag, 0.214 * s, 0.432, -0.014)
     const elbow = joint(arm, 'elbow' + tag, 0, -0.263, 0)
     const hand = joint(elbow, 'wrist' + tag, 0, -0.252, 0)
-    part(arm, soft, sleeve, 0, -0.074, 0, 0.161, 0.282, 0.182)
+    part(arm, soft, shirt, 0, -0.074, 0, 0.161, 0.282, 0.182)
     part(arm, band, highlight, 0, -0.178, 0, 0.143, 0.031, 0.159)
-    part(arm, band, shortSleeves ? skin : sleeve, 0, -0.239, 0, 0.121, 0.133, 0.125)
-    part(elbow, cloth, shortSleeves ? skin : sleeve, 0, -0.103, 0, 0.133, 0.318, 0.136)
-    part(
-      elbow,
-      band,
-      shortSleeves ? skin : trim,
-      0,
-      -0.211,
-      0,
-      mia ? 0.135 : 0.111,
-      0.062,
-      mia ? 0.137 : 0.122
-    )
+    part(arm, band, shortSleeves ? skin : shirt, 0, -0.239, 0, 0.121, 0.133, 0.125)
+    part(elbow, cloth, shortSleeves ? skin : shirt, 0, -0.103, 0, 0.133, 0.318, 0.136)
+    part(elbow, band, shortSleeves ? skin : trim, 0, -0.211, 0, 0.111, 0.062, 0.122)
     if (s < 0) {
       part(elbow, band, ink, 0, -0.231, 0, 0.111, 0.03, 0.113)
       part(elbow, box, gold, -0.05, -0.231, 0, 0.015, 0.045, 0.048)
     }
     part(hand, soft, skin, 0, -0.051, 0, 0.112, 0.153, 0.079)
     part(hand, orb, skin, -0.056 * s, -0.059, 0.013, 0.049, 0.085, 0.047)
-    if (mia)
-      for (let i = 0; i < 4; i++)
-        part(
-          hand,
-          soft,
-          skin,
-          0.029 * (i - 1.5),
-          -0.136,
-          0,
-          0.025,
-          0.084 - 0.006 * i,
-          0.039,
-          0,
-          0,
-          0.095 * (i - 1.5)
-        )
     if (clipboard && s === 1) {
       part(hand, soft, 0xad722f, -0.088, 0, -0.052, 0.31, 0.384, 0.032)
       part(hand, box, white, -0.09, -0.003, -0.07, 0.262, 0.334, 0.009)
@@ -479,37 +419,6 @@ export function createManager() {
   crown.scale.set(0.87, 0.72, 0.87)
   rig.head.add(crown)
   return rig
-}
-
-// Reuse the floor gait and blink cycle without assigning a seat or putting
-// Mia in the roster used for picking, conversation and equipment.
-export function createCompanionRig() {
-  const material = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.87,
-    flatShading: true,
-  })
-  const rig = model('mia', 0x231f32, material)
-  const { mesh, head, eyes, limbs } = rig
-  mesh.name = 'Mia'
-  mesh.raycast = () => {}
-  mesh.scale.setScalar(0.96)
-  const body = { rig, offset: 1.22, sit: 0, walk: 0, stride: 0, motion: {} }
-  function animate(t, dt, walk, stride, selfie, compact) {
-    body.walk = selfie ? 0 : walk
-    body.stride = stride
-    pose(body, t, dt, 'idle')
-    const { arm, elbow, hand } = limbs[1]
-    elbow.rotation.z = hand.rotation.z = 0
-    if (selfie) {
-      head.rotation.set(0.044, -0.016, 0.11)
-      eyes.scale.y = 1
-      arm.rotation.set(0.17, 0.17, compact ? 1 : 1.1)
-      elbow.rotation.set(0.14, 0, compact ? 2.11 : 1.71)
-      hand.rotation.set(0, 0, 0.24 + 0.24 * sin(t * 5))
-    }
-  }
-  return { mesh, animate }
 }
 
 function makeLabel() {

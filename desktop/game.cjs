@@ -3,7 +3,6 @@ const { join } = require('node:path')
 
 const limits = { closedLive: 512, closedDemo: 512, breaks: 8192 }
 function validSetting(key, value) {
-  if (key === 'companion') return typeof value === 'boolean'
   return (
     typeof key === 'string' &&
     Object.hasOwn(limits, key) &&
