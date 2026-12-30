@@ -191,6 +191,22 @@ try {
     await checkReply(expected, before)
   }
   await open(current, 'npm test')
+  const agents = page.locator('#pcAgentSelect')
+  assert.equal(await agents.inputValue(), current)
+  assert.equal(await agents.locator('optgroup[label="Working now"] option').count(), 7)
+  const screen = page.locator('#pcContent .act-console')
+  for (const [key, expected] of [
+    [sibling, siblingCommand],
+    ['codex:batch:batch', 'git status'],
+    ['gemini:root:root', 'npm run check'],
+    [current, 'invoices.test.js'],
+  ]) {
+    await agents.selectOption(key)
+    await screen.filter({ hasText: expected }).waitFor()
+    assert.equal(await agents.inputValue(), key)
+    assert.equal(await page.isVisible('#pcVideo'), false)
+    if (key !== current) assert.ok(!(await feed.textContent()).includes('invoices.test.js'))
+  }
   await contains('invoices.test.js')
   await contains('invoices.js')
   assert.ok(!(await feed.textContent()).includes(siblingCommand))
@@ -203,6 +219,7 @@ try {
   // The open terminal should update without a click, reload or explicit scan.
   invoke('child1', 'build', 'Bash', { command: nextCommand }, 0)
   await contains(nextCommand)
+  await screen.filter({ hasText: nextCommand }).waitFor()
   await page.evaluate(() => document.fonts.ready)
   mkdirSync('.local', { recursive: true })
   await page.screenshot({ path: '.local/pc-monitor.png' })

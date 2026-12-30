@@ -114,19 +114,30 @@ function lastImage(parts, extract) {
   }
 }
 
+// A bridge can preserve the original MCP image block instead of converting
+// it to the provider's content format. Only accept explicit image parts.
+function mcpImage(part) {
+  if (part?.type === 'image' && part.source == null)
+    return inline(part.mimeType ?? part.mime_type, part.data)
+}
+
 export function claudeImage(content) {
   return lastImage(content, (part) => {
     if (part?.type === 'image' && part.source?.type === 'base64')
       return inline(part.source.media_type, part.source.data)
+    return mcpImage(part)
   })
 }
 
 export function codexImage(output) {
   if (typeof output === 'string') return dataURL(output)
   return lastImage(output, (part) => {
+    // Some adapters retain the Chat Completions image_url envelope. Only
+    // data URLs can pass validation. Never resolve a remote or local URL.
+    if (part?.type === 'image_url') return dataURL(part.image_url?.url)
     // The Responses API uses input_image even in function and custom tool outputs.
     if (!part || (part.type != null && part.type !== 'input_image' && part.type !== 'image')) return
-    if (part.type === 'image' && part.data) return inline(part.mimeType ?? part.mime_type, part.data)
+    if (part.type === 'image' && part.data) return mcpImage(part)
     return dataURL(part.image_url ?? part.image)
   })
 }
@@ -136,12 +147,18 @@ export function geminiImage(call) {
   // A conflicting result ID invalidates even the unlabelled sibling parts.
   const parts = Array.isArray(call.result) ? call.result : [call.result]
   for (const part of parts) {
-    const response = part?.functionResponse
+    if (part?.functionResponse != null && part?.function_response != null) return
+    const response = part?.functionResponse ?? part?.function_response
     if (response?.id != null && response.id !== call.id) return
     if (response?.name != null && response.name !== call.name) return
   }
-  const partImage = (part) => inline(part?.inlineData?.mimeType, part?.inlineData?.data)
-  return lastImage(parts, (part) =>
-    part?.functionResponse ? lastImage(part.functionResponse.parts, partImage) : partImage(part)
-  )
+  const partImage = (part) => {
+    if (part?.type != null) return mcpImage(part)
+    const blob = part?.inlineData ?? part?.inline_data
+    return inline(blob?.mimeType ?? blob?.mime_type, blob?.data)
+  }
+  return lastImage(parts, (part) => {
+    const response = part?.functionResponse ?? part?.function_response
+    return response ? lastImage(response.parts, partImage) : partImage(part)
+  })
 }

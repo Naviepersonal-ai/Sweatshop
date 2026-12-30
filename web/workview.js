@@ -2,6 +2,10 @@ import { api } from './api.js'
 import { esc, icon, time } from './format.js'
 import { createWindowShare } from './share.js'
 import { activityScreen } from './activity-screen.js'
+import { captureWindowStill, disposeWindowStill } from './window-still.js'
+import { createReportStill } from './report-still.js'
+
+const lifetime = 600_000
 
 const $ = (id) => document.getElementById(id)
 const control = (id, label, symbol) =>
@@ -18,7 +22,7 @@ export function workViewHTML() {
   return (
     '<section id="pcScreen" aria-label="Worker screen">' +
     '<div id="pcViewBar"><strong id="pcFrameLabel"></strong><div class="spacer"></div>' +
-    '<button id="pcLatest">Latest</button>' +
+    '<button id="pcLatest">Follow latest</button>' +
     control('pcEarlier', 'Previous preview', 'ChevronLeft') +
     '<span id="pcCount"></span>' +
     control('pcLater', 'Next preview', 'ChevronRight') +
@@ -26,12 +30,18 @@ export function workViewHTML() {
     '</div>' +
     '<div id="pcNotice" hidden role="status"></div>' +
     '<div id="pcPicture"><video id="pcVideo" muted playsinline hidden></video><div id="pcContent" tabindex="0"></div></div>' +
-    '<div id="pcCaption"><span id="pcStamp"></span><div class="spacer"></div><button id="pcActivity">' +
+    '<div id="pcCaption"><span id="pcStamp"></span><span id="pcExpires" hidden></span><div class="spacer"></div><button id="pcActivity">' +
     icon('Activity', 14) +
     'Activity</button>' +
-    '<button id="pcPick" data-share-window title="Choose a window to watch locally until you leave this desk">' +
+    '<button id="pcPick" data-share-window title="Optional video of your own app window. Use Agents above to switch subagents.">' +
     icon('AppWindow', 15) +
-    'Watch window</button>' +
+    '<span>Watch my window</span></button>' +
+    '<button id="pcSnap" hidden title="Take one temporary snapshot and stop video">' +
+    icon('Camera', 15) +
+    'Take snapshot</button>' +
+    '<button id="pcDiscard" hidden>' +
+    icon('Trash2', 14) +
+    'Delete now</button>' +
     '<button id="pcStop" hidden>Stop watching</button></div></section>'
   )
 }
@@ -71,7 +81,36 @@ function codeFrame(edit, phase) {
   )
 }
 
-export function createWorkView({ key, demo }) {
+// Keep the last tool photo in view alongside newer terminal reports.
+// For edits, return to activity when a later command starts.
+function currentFrame(items, rows) {
+  if (items.at(-1)?.type === 'image') return items.at(-1)
+  if (!items.length || !rows?.length) return null
+  const observedAt = (r) => Math.max(r.at, r.endedAt ?? 0)
+  const latest = rows.reduce((a, b) => (!a || observedAt(b) >= observedAt(a) ? b : a), null)
+  return items.findLast((frame) => frame.rowId === latest.id)
+}
+
+// No simulated desktop. If the provider has no images, show stills of
+// actual tool reports and edits, each with its original timestamp.
+function reportItems(rows, items, now) {
+  return (rows || [])
+    .filter((row) => row.at + lifetime > now)
+    .map(
+      (row) =>
+        items.find((item) => item.rowId === row.id) || {
+          type: 'report',
+          id: 'report-' + row.id,
+          row,
+          at: row.endedAt ?? row.at,
+          expires: row.at + lifetime,
+        }
+    )
+    .sort((a, b) => a.at - b.at)
+    .slice(-16)
+}
+
+export function createWorkView({ key, demo, tab }) {
   const view = $('pcScreen'),
     content = $('pcContent'),
     video = $('pcVideo'),
@@ -86,8 +125,14 @@ export function createWorkView({ key, demo }) {
     wanted = null,
     serial = 0,
     state = 'idle',
-    focused = false
+    focused = false,
+    oneShot = false,
+    still = null,
+    expiryTimer,
+    showing = null,
+    list = []
   const capturing = () => state === 'picking' || state === 'live'
+  const snapshots = () => session?.tab === 'snapshots'
   function note(message) {
     $('pcNotice').hidden = !message
     $('pcNotice').textContent = message || ''
@@ -97,8 +142,16 @@ export function createWorkView({ key, demo }) {
     changed(status) {
       if (closed) return
       state = status.state
-      note(status.message)
+      if (!capturing()) oneShot = false
+      note(
+        state === 'picking'
+          ? oneShot
+            ? 'Choose a window for one temporary picture. Sharing will stop after capture.'
+            : 'Select one of your windows for local video. To see a subagent instead, cancel and choose Agents.'
+          : status.message
+      )
       render()
+      if (state === 'live' && oneShot) takePhoto()
     },
   })
   function focus(on) {
@@ -114,8 +167,37 @@ export function createWorkView({ key, demo }) {
     serial++
     wanted = null
     media = null
+    content.querySelector('img')?.removeAttribute('src')
+    disposeWindowStill(content.querySelector('canvas[data-source="report"]'))
     content.replaceChildren()
     markup = null
+  }
+  function discard() {
+    disposeWindowStill(still?.canvas)
+    still = null
+  }
+  function takePhoto() {
+    let canvas
+    try {
+      canvas = captureWindowStill(video)
+    } catch {
+      share.stop()
+      note('No picture arrived. Restore the window and try again.')
+      return
+    }
+    share.stop()
+    if (!snapshots()) tab('snapshots')
+    discard()
+    still = { at: Date.now(), type: 'window', id: 'window', canvas }
+    canvas.setAttribute('role', 'img')
+    canvas.setAttribute('aria-label', 'Snapshot of your chosen window')
+    show(null)
+  }
+  function displayCanvas(canvas, source) {
+    canvas.dataset.source = source
+    canvas.title = 'Click to toggle actual size'
+    canvas.onclick = () => canvas.classList.toggle('pc-native')
+    content.replaceChildren(canvas)
   }
   function updateContent(html) {
     if (markup === html) return
@@ -144,15 +226,46 @@ export function createWorkView({ key, demo }) {
       $('pcRetry').onclick = () => fetchFrame(item)
     }
   }
-  const items = () => session?.items || []
+  function refreshList(now) {
+    clearTimeout(expiryTimer)
+    if (still && still.at + lifetime <= now) discard()
+    const items = session.items.filter((item) => item.at + lifetime > now)
+    const photos = items.filter((item) => item.type === 'image')
+    const count = $('pcImageCount')
+    count.hidden = !photos.length
+    count.textContent = String(photos.length)
+    if (!visible) list = photos
+    else if (!snapshots()) list = items
+    else if (still) list = [still]
+    else if (photos.length) list = photos
+    else list = reportItems(session.rows, items, now)
+    // Do not rely on the feed to clear a pinned image. An agent can stop,
+    // or the local service can disconnect while this monitor stays open.
+    if (list.length) {
+      const deadline = Math.min(
+        ...list.map((item) => item.expires ?? item.at + lifetime),
+        ...photos.map((item) => item.at + lifetime)
+      )
+      expiryTimer = setTimeout(render, Math.max(1, deadline - now))
+    }
+  }
   function render() {
-    if (closed || !visible || !session || document.hidden) return
+    if (closed || !session || document.hidden) return
     const { agent, rows, error, progress, connected } = session
+    refreshList(Date.now())
+    if (!visible) return
     const live = state === 'live',
-      watching = capturing(),
-      list = items()
-    if (pinned && !list.some((i) => i.id === pinned)) pinned = null
-    const item = pinned === 0 ? null : pinned ? list.find((i) => i.id === pinned) : list.at(-1)
+      watching = capturing()
+    if (!list.length || (pinned && !list.some((i) => i.id === pinned))) pinned = null
+    const item =
+      pinned === 0
+        ? null
+        : pinned
+          ? list.find((i) => i.id === pinned)
+          : snapshots()
+            ? list.at(-1)
+            : currentFrame(list, rows)
+    showing = item?.id
     const index = list.indexOf(item)
     const canBrowse = !watching && !!item && list.length > 1
     const back = $('pcEarlier'),
@@ -162,43 +275,77 @@ export function createWorkView({ key, demo }) {
     next.disabled = index >= list.length - 1
     $('pcCount').textContent = index + 1 + ' / ' + list.length
     $('pcLatest').hidden = watching || pinned === null || !list.length
-    $('pcActivity').hidden = watching || !item
+    $('pcActivity').hidden = snapshots() || watching || !list.length
+    $('pcActivity').innerHTML = item
+      ? icon('Activity', 14) + 'Activity'
+      : icon('Images', 14) + 'Last preview'
+    $('pcActivity').onclick = () => show(item ? 0 : (list.at(-1)?.id ?? null))
     pick.hidden = demo || watching
+    pick.querySelector('span').textContent = snapshots() ? 'Snap my window' : 'Watch my window'
+    pick.title = snapshots()
+      ? 'Choose one window, take a picture and stop sharing'
+      : 'Optional local window video'
+    $('pcSnap').hidden = !live || oneShot
+    $('pcDiscard').hidden = !still || watching
     stop.hidden = !watching
     stop.textContent = live ? 'Stop watching' : 'Cancel'
-    $('pcFrameLabel').innerHTML = watching
-      ? icon('AppWindow') + (live ? 'Live window' : 'Choose a window')
+    const labels = {
+      window: ['Camera', 'Your window'],
+      report: ['SquareTerminal', 'Report snapshot'],
+      image: ['Image', 'Tool image'],
+      edit: ['CodeXml', 'Code edit'],
+    }
+    $('pcFrameLabel').innerHTML = live
+      ? icon('AppWindow') + 'Your shared window'
       : item
-        ? icon(item.type === 'image' ? 'Image' : 'CodeXml') +
-          (item.type === 'image' ? 'Tool image' : 'Code edit')
-        : icon('Activity') + (demo ? 'Demo activity' : 'Worker activity')
-    $('pcStamp').textContent = watching
-      ? live
-        ? 'Chosen by you · Video only'
-        : 'Waiting for selection…'
+        ? icon(labels[item.type][0]) + labels[item.type][1]
+        : snapshots()
+          ? icon('Images') + 'Snapshots'
+          : icon('Activity') + (demo ? 'Demo activity' : 'Agent activity')
+    $('pcStamp').textContent = live
+      ? 'Chosen by you · Video only'
       : item
-        ? (pinned ? 'Pinned' : 'Latest preview') + ' · ' + time(item.at)
+        ? (pinned ? 'Pinned · ' : '') + time(item.at)
         : 'Last report · ' + time(agent.lastAt)
-    $('pcPrivacy').textContent = watching
-      ? 'Local video · No audio or recording'
-      : demo
-        ? 'Demo · Simulated work'
-        : 'Read only · Local previews'
+    $('pcExpires').hidden = live || !item
+    $('pcExpires').textContent = item ? 'Clears at ' + time(item.expires ?? item.at + lifetime) : ''
+    $('pcPrivacy').textContent = live
+      ? 'Local video · No audio'
+      : still
+        ? 'Window snapshot · Clears on exit or after 10 min'
+        : item?.type === 'report'
+          ? 'Tool report · No agent image available'
+          : item?.type === 'image'
+            ? 'Agent image · Temporary copy · 10 min'
+            : demo
+              ? 'Demo · Simulated work'
+              : 'Read only · Local previews'
     video.hidden = !live
     content.hidden = live
-    if (watching) {
-      if (wanted != null) reset()
-      if (!live)
-        updateContent(
-          '<div class="pc-empty">' +
-            icon('AppWindow', 36) +
-            '<b>Choose one window</b><p>Pick the app showing this worker’s work. Leaving the monitor stops the video.</p></div>'
-        )
+    // The picker can remain open while the worker receives new reports.
+    // Keep processing previews until there is actual video to show.
+    if (live) {
+      if (wanted != null || content.childElementCount) reset()
       return
     }
     if (!item) {
       if (wanted !== null) reset()
-      updateContent(activityScreen({ agent, rows, progress, demo, error, connected }))
+      if (snapshots()) {
+        updateContent(
+          '<div class="pc-empty">' +
+            icon('Images', 30) +
+            '<b>No recent snapshots</b><p>Images and tool reports appear here automatically. Temporary copies expire after 10 minutes.</p></div>'
+        )
+      } else updateContent(activityScreen({ agent, rows, progress, demo, error, connected }))
+      return
+    }
+    if (item.type === 'report' || item.type === 'window') {
+      const token = item.type === 'window' ? item.canvas : JSON.stringify(item.row)
+      if (wanted !== token) {
+        reset()
+        wanted = token
+        displayCanvas(still?.canvas ?? createReportStill(agent, item.row), item.type)
+      }
       return
     }
     if (wanted !== item.id) {
@@ -228,25 +375,36 @@ export function createWorkView({ key, demo }) {
     render()
   }
   function step(dir) {
-    const list = items()
-    const index = pinned == null ? list.length - 1 : list.findIndex((i) => i.id === pinned)
+    const index = list.findIndex((i) => i.id === showing)
     const item = list[index + dir]
     if (item) show(item.id)
   }
   pick.onclick = () => {
-    if (!demo && visible && !closed) share.start()
+    if (demo || !visible || closed || capturing()) return
+    oneShot = snapshots()
+    share.start()
+  }
+  $('pcSnap').onclick = takePhoto
+  $('pcDiscard').onclick = () => {
+    discard()
+    show(null)
   }
   stop.onclick = () => share.stop()
   $('pcExpand').onclick = () => focus(!focused)
   $('pcLatest').onclick = () => show(null)
-  $('pcActivity').onclick = () => show(0)
   $('pcEarlier').onclick = () => step(-1)
   $('pcLater').onclick = () => step(1)
   function visibility() {
-    if (document.hidden) {
-      share.stop()
-      reset()
-    } else render()
+    // The share controller checks native visibility before ending a
+    // selection. macOS also sends visibilitychange for a covering window.
+    if (document.hidden) clearView()
+    else render()
+  }
+  function clearView() {
+    clearTimeout(expiryTimer)
+    discard()
+    list = []
+    reset()
   }
   document.addEventListener('visibilitychange', visibility)
   return {
@@ -258,18 +416,20 @@ export function createWorkView({ key, demo }) {
     setVisible(next) {
       visible = next
       view.hidden = !next
+      share.stop()
+      clearView()
+      pinned = null
+      note()
       if (!next) {
-        share.stop()
-        reset()
-        note()
         if (focused) focus(false)
         $('pcPrivacy').textContent = 'Read only · Filtered previews'
-      } else render()
+      }
+      render()
     },
     close() {
       closed = true
       share.stop()
-      reset()
+      clearView()
       document.removeEventListener('visibilitychange', visibility)
     },
   }

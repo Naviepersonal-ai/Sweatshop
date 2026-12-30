@@ -1,5 +1,47 @@
 # Sweatshop verification
 
+## Version 1.10.4 on December 30
+
+All 279 Node tests passed. The work view, monitor, live discovery and isolated window sharing suites passed. The packaged Mac app passed the desktop and generated moving window checks. The Mac archive passed checksum and decompression verification.
+
+- Run `npm run qa:workview` to check the Snapshots tab with a synthetic tool image followed by another command, report snapshots, repeated window stills, deletion and worker changes. It also checks freezing an existing video and stopping capture.
+- After building, run `node scripts/snapshot-expiry-qa.mjs`. This test pins an image near expiry, blocks new monitor reads, checks that the screen and service both release the picture and compares the original test transcript byte for byte.
+- The packaged desktop test switches between two workers without screen access, checks the filtered report canvas and verifies that the prior canvas was cleared. The separate `scripts/share-video-smoke.mjs` test uses only its generated test pattern. It verifies the new still’s pixels, stopped tracks and canvas disposal.
+
+## Version 1.10.3 on December 30
+
+All 270 Node tests and the live, monitor and work view browser checks passed with temporary profiles. The **Agents** test switches between sibling Claude workers, Codex and Gemini and checks that only the selected agent’s previews appear. The work view check follows an edit, image and later command, reopens a prior preview and jumps from a completed worker to a working desk.
+
+The packaged desktop test opened a seven-worker monitor, switched between two Claude subagents and followed a new report without a single display capture request. It passed through restart with isolated profiles. Two LaunchServices checks of the installed app reported no persistent screen grant and selected the system picker route for optional video.
+
+The packaged video check uses an isolated, uniquely named test pattern. It simulates a covered office during selection, verifies the track is disabled, then checks for red and green video frames after the office becomes visible. This exercises the authorized list route. Confirming Apple's separate system picker still requires the user to choose a window.
+
+## Version 1.10.2 on December 30
+
+The 263 Node tests include separate cases for denied and restricted access, rejecting audio and untrusted requests, falling back from an empty list, returning to the approved list on a later request and handling late responses. The browser monitor and work view suites passed.
+
+On macOS 15 or newer, build the packaged app using `npm run package`. Use the bundle path for the LaunchServices check and the executable for the isolated Electron checks. Quit Sweatshop before running the launch check. A second instance can otherwise keep `open -W` waiting. Use an interactive, unlocked Mac so the test windows can receive native focus.
+
+```sh
+bundle="$PWD/release/Sweatshop-darwin-arm64/Sweatshop.app"
+node scripts/share-launch-check.mjs "$bundle"
+node scripts/share-system-smoke.mjs "$bundle/Contents/MacOS/Sweatshop"
+```
+
+The launch check runs before the service starts and prints only version, permission status, native configuration availability and chosen route. The system check simulates denial in a temporary process, verifies activation of the real single-window picker and confirms worker activity stays visible. It does not choose any window. Complete the consent check in a normal launch by choosing a window with sample content, changing that content and stopping the video. The separate generated-pattern check below exercises the approved window list. Its grant may differ from the Finder launch. Run that check before the system check and close any open system picker before starting other GUI tests. On the 1.10.2 verification run the picker activation and two installed launch checks passed. The generated-pattern test stopped before enumeration because its temporary test window could not receive native focus. Real playback after an Apple picker selection remains a manual check.
+
+## Version 1.10.1 on December 29
+
+All 259 Node tests passed. The work view, monitor, Electron permission, packaged desktop and isolated desk browser suites passed. The Mac ZIP passed checksum and decompression checks. The updated permission test uses the real chooser with synthetic sources and checks that scripted clicks cannot select a window.
+
+For an opt-in playback check on macOS, use an executable with Screen Recording permission. The test opens a generated color pattern in a separate process and launches Sweatshop with a temporary profile.
+
+```sh
+node scripts/share-video-smoke.mjs "$HOME/Applications/Sweatshop.app/Contents/MacOS/Sweatshop"
+```
+
+The test enumerates window metadata without thumbnails, keeps only the exact test window ID and random title, and fails if the fixture is missing. It exercises a focus change, cancellation, retry, refresh and filtering. It verifies red and green pixels in the decoded video, a single window surface and track shutdown. The packaged app passed. No frames are saved.
+
 ## Version 1.10 on December 29
 
 All 255 Node tests and 13 browser and Electron suites passed. The first commands run timed out after a worker was rehired. A diagnostic run and a repeat of the unchanged test both passed. The upgrade checks cover closed tabs, break history, the desk and office controls, guest selection and keyboard help.
@@ -13,7 +55,7 @@ All 259 Node tests and 13 browser and Electron suites passed. The installation m
 The new Node tests cover tool images from Claude Code, Codex and Gemini CLI fixtures, source edit filtering, numeric result summaries, timeline accuracy, frame expiry and memory limits. Window tests cover canceled requests, late selections, unexpected audio, full displays and cleanup.
 
 - `npm run qa:workview` uses temporary provider records and a canvas video in Chrome. It checks automatic edit and image refresh, pinning, returning to Latest, worker isolation, stream cleanup and exclusion of preview payloads from browser storage and SQLite.
-- `npm run qa:share` exercises Electron’s macOS permission flow with a synthetic window. It checks the selected video grant and rejects unrelated clicks and audio requests. The fixture stops before Chromium captures anything. Neither suite enumerates or captures a real desktop. Actual window playback and the system permission prompt require a manual check. The Electron test skips other platforms.
+- `npm run qa:share` exercises Electron’s macOS permission flow with a synthetic window. It checks the selected video grant and rejects unrelated clicks and audio requests. The fixture stops before Chromium captures anything. Neither suite enumerates or captures a real desktop. Use the separate playback check above for real video. The system permission prompt requires a manual check. The Electron test skips other platforms.
 - `npm run qa:browser` exercises the executive desk browser and Inbox Dash. The web check opens the browser by keyboard and by clicking the monitor in first person. The desktop check supplies local HTTPS test pages and checks history, sandbox separation, surface bounds, keyboard controls and cleanup. Set `SWEATSHOP_CHECK_HTTPS=1` to load example.com over the internet before the desktop fixtures.
 
 ## Version 1.8 on December 29
@@ -158,12 +200,12 @@ The SDK can print notices about its metric interval and deprecated metric reader
 2. In the original IDE or terminal, open a fresh local project session. Ask the provider for two read-only workers that inspect separate project documents. Keep at most five actual workers running concurrently. Use a small task you would ordinarily run because an authenticated provider may charge for its work.
 3. Check for a room tab, two distinct child IDs and seats, the expected parent link, and activity supported by the provider. Walk with WASD, sprint with Shift or click an aisle. Approach a worker, press **E**, then **V**. Test the overview and first person with the camera buttons or F.
 4. Compare the reported endings to the source client. Open a second root session in the same project and check that a different tab appears. Repeat with a second provider if available. A Gemini child requires the reviewed local telemetry connection.
-5. Compare the **Live view** timeline and **Terminal** with a recent tool call in the original client. If previews are available, pin one and use **Latest** to resume following. Press **T**, ask “What are you doing?” and confirm that the reply appears only in local chat. Try a shortcut outside the text box, post the draft with Enter and check that the coding client receives nothing. Switch workers to check that each has its own conversation.
+5. Compare the **Live view** timeline and **Terminal** with a recent tool call in the original client. If previews are available, pin one and use **Follow latest** to resume following. Press **T**, ask “What are you doing?” and confirm that the reply appears only in local chat. Try a shortcut outside the text box, post the draft with Enter and check that the coding client receives nothing. Switch workers to check that each has its own conversation.
 6. Change a name or outfit, swap two seats and wait for the next observation. After completion, disconnect the observer, quit with **⌘Q** and reopen. Verify stored history and preferences with observation off. Reconnect if desired.
 7. Press **G**. Post to **This room** and then **All rooms**. Click a speaker’s name to replay a bubble. Verify that private conversations never appear in the public feed.
 8. Switch to **Demo**, choose 20 workers and experiment. Switch back to **Live**. The demo roster and draft must disappear.
 
-To check real window video separately, use an open window containing only sample text. In **Live view**, choose **Watch window** and cancel once. Reopen the picker and select the sample window. Change the text and check that the video follows. Switch to **Terminal**, then return to **Live view**. The video should remain stopped until you select a window again.
+To check real window video separately, use an open window containing only sample text. In **Live view**, choose **Watch my window** and cancel once. Reopen the picker and select the sample window. Change the text and check that the video follows. Switch to **Terminal**, then return to **Live view**. The video should remain stopped until you select a window again.
 
 For an independent, read-only measurement, run `npm run observe -- 120` while project workers run. It prints aggregate counts and states for two minutes. For the stricter desktop workflow, use `node scripts/live-desktop.mjs "$BIN" 180` and start two sibling workers in the original client after the ready message. The checker needs both observed starts and completions in the allotted time. It walks to the two desks and tests an offline restart with an isolated database. It reads project metadata and never sends instructions.
 

@@ -25,7 +25,7 @@ test('timeline plots measured tool spans and leaves unmatched starts as points',
   assert.match(html, /src\/file\.js/)
   assert.match(html, /npm test/)
   assert.match(html, /Since start/)
-  assert.match(html, /Watch window/)
+  assert.match(html, /Use Agents/)
   assert.doesNotMatch(html, /<img|<video/)
 })
 
@@ -42,7 +42,7 @@ test('paused, offline and historical views never imply a running tool', () => {
   }
   const demo = render({ demo: true, rows: null })
   assert.match(demo, /Simulated/)
-  assert.doesNotMatch(demo, /Watch window/)
+  assert.doesNotMatch(demo, /Use Agents/)
 })
 
 test('only escaped public progress, filtered previews and numeric results enter the panel', () => {
@@ -77,4 +77,71 @@ test('only escaped public progress, filtered previews and numeric results enter 
   ])
     assert.ok(html.includes(part), part)
   assert.doesNotMatch(html, /<img|private|another worker/)
+})
+
+test('a hidden tool result on a completed worker keeps the earlier preview with its own timing', () => {
+  const html = render({
+    agent: { ...agent, state: 'completed', tool: 'Tool', live: true },
+    rows: [
+      {
+        ...rows[1],
+        at: now - 600,
+        endedAt: now - 200,
+        phase: 'returned',
+        result: { exitCode: 1 },
+        text: 'npm run test …',
+      },
+      {
+        at: now - 62,
+        endedAt: now,
+        tool: 'Tool',
+        phase: 'returned',
+        text: null,
+        result: { durationMs: 62 },
+      },
+    ],
+    progress: [{ kind: 'update', key: agent.key, at: now - 200, text: 'Checked the build.' }],
+  })
+  assert.match(html, /History/)
+  assert.match(html, /act-console[\s\S]*Earlier preview[\s\S]*<code>.*npm run test …<\/code>/)
+  assert.match(html, /act-phase">Returned · [^<]*Duration 400 ms/)
+  assert.match(html, /Exit 1/)
+  assert.match(html, /act-hidden">Newer report · Tool · Returned · [^<]*Duration 62 ms · Preview hidden/)
+  assert.match(html, /Checked the build\./)
+  assert.match(html, /Timeline/)
+  assert.doesNotMatch(html, /Since start|>Live</)
+})
+
+test('a worker without a printable preview never substitutes a command or private data', () => {
+  const html = render({
+    agent: { ...agent, state: 'stopped', live: false },
+    rows: [
+      { at: now - 200, key: 'different', tool: 'Read', text: 'other-worker.js' },
+      {
+        at: now,
+        tool: 'Tool',
+        phase: 'returned',
+        text: null,
+        input: 'unsafe',
+        result: { output: 'private' },
+      },
+    ],
+  })
+  assert.match(html, /Last report/)
+  assert.match(html, /Preview hidden/)
+  assert.doesNotMatch(html, /<code>|other-worker|unsafe|private|Since start/)
+})
+
+test('the most recently reported visible target replaces older commands and is escaped', () => {
+  const html = render({
+    rows: [{ ...rows[0], endedAt: now + 400, text: 'src/<target>.js' }, rows[1]],
+    progress: [
+      { at: now, text: 'Current update' },
+      { at: now - 50, text: 'Prior update' },
+      { at: now - 500, text: 'Old update' },
+    ],
+  })
+  assert.match(html, /<code>src\/&lt;target&gt;\.js<\/code>/)
+  assert.match(html, /Current update[\s\S]*Prior update/)
+  assert.doesNotMatch(html, /<target>|Old update|Since start|npm test/)
 })

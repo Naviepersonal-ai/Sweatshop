@@ -768,9 +768,44 @@ async function readUpdates() {
     if (reading === request) drawUpdates()
   }
 }
+// Stay inside the open project tabs, including workers on their other floors.
+function monitorWorkers(a, rooms = tabs().visible) {
+  if (!a) return []
+  const open = new Set(rooms.map((room) => room.id))
+  const scope = a.projectKey || a.project
+  const priority = (candidate) => {
+    const busy = mode === 'demo' ? active(candidate.state) : workingNow(candidate)
+    const nearby =
+      candidate.room === a.room
+        ? 2
+        : scope && (candidate.projectKey || candidate.project) === scope
+          ? 1
+          : 0
+    return (busy ? 3 : 0) + nearby
+  }
+  return current()
+    .agents.filter((candidate) => open.has(candidate.room))
+    .sort((left, right) => priority(right) - priority(left) || right.lastAt - left.lastAt)
+}
+function activeMonitorTarget(a, workers = monitorWorkers(a)) {
+  if (!a || mode !== 'live' || !connected || scanFailed) return
+  if (a.live && !['completed', 'stopped', 'failed'].includes(a.state)) return
+  return workers.find(workingNow)
+}
 function drawMonitor(a) {
   if (!a.cap.updates) reading = null
-  pc.draw(a, mode === 'demo', connected && !scanFailed, reading, talk.updates(a.key))
+  const rooms = tabs().visible
+  const labels = new Map(rooms.map((room) => [room.id, roomLabel(room)]))
+  const workers = monitorWorkers(a, rooms)
+  pc.draw(
+    a,
+    mode === 'demo',
+    connected && !scanFailed,
+    reading,
+    talk.updates(a.key),
+    activeMonitorTarget(a, workers),
+    workers.map((agent) => ({ ...agent, roomLabel: labels.get(agent.room) }))
+  )
   drawUpdates()
 }
 function deselect() {
@@ -1287,10 +1322,17 @@ function movePC(step) {
   const crew = byRoom().sort((a, b) => a.seat - b.seat)
   const pos = crew.findIndex((a) => a.key === selected)
   if (pos < 0 || crew.length < 2) return
-  const next = crew[(pos + step + crew.length) % crew.length]
+  switchMonitor(crew[(pos + step + crew.length) % crew.length])
+}
+function switchMonitor(next) {
+  if (!zoomed || !next) return
   const big = $('monitor').classList.contains('pc-big')
+  const snapshots = $('pcSnapshots')?.classList.contains('active')
+  const fromHistory = document.activeElement === $('pcWatchActive')
   select(next, true)
+  if (snapshots) pc.tab('snapshots')
   $('monitor').classList.toggle('pc-big', big)
+  if (fromHistory) $('monitor').querySelector('[data-pctab].active')?.focus({ preventScroll: true })
 }
 const stamp = new Intl.DateTimeFormat(undefined, {
   hour: '2-digit',
@@ -1704,6 +1746,7 @@ const actions = {
   },
   pcPrev: () => movePC(-1),
   pcNext: () => movePC(1),
+  pcWatchActive: () => switchMonitor(activeMonitorTarget(worker())),
   pcSize: () => $('monitor').classList.toggle('pc-big'),
   pcFollow: () => pc.toggleFollow(),
   prev: () => switchRoom(roomId, floor - 1),
@@ -1784,6 +1827,19 @@ $('chooseRoom').onchange = (e) => {
   switchRoom(e.target.value)
   e.target.blur()
 }
+$('monitor').addEventListener('keydown', (e) => {
+  if (e.target.id === 'pcAgentSelect') e.stopPropagation()
+})
+$('monitor').addEventListener('change', (e) => {
+  if (!zoomed || e.target.id !== 'pcAgentSelect' || e.target.value === selected) return
+  // An agent may have left the project while the native menu was open.
+  const next = monitorWorkers(worker()).find((candidate) => candidate.key === e.target.value)
+  if (next) switchMonitor(next)
+  else {
+    e.target.value = selected
+    toast('This worker is no longer in the open tabs.')
+  }
+})
 $('roomsbar').addEventListener('keydown', (e) => {
   if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') {
     // Let the browser move focus and activate buttons without triggering game controls.

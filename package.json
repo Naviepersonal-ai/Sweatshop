@@ -1,7 +1,7 @@
 {
   "name": "sweatshop",
   "productName": "Sweatshop",
-  "version": "1.10.0",
+  "version": "1.10.4",
   "private": true,
   "description": "A walkable, local office for your coding agents",
   "main": "desktop/main.cjs",

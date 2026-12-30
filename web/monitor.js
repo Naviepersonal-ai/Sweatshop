@@ -1,6 +1,6 @@
 import { createWorkView, workViewHTML } from './workview.js'
 import { api } from './api.js'
-import { brand, esc, icon, mark, pad, prettyKind, status, time } from './format.js'
+import { active, brand, esc, icon, mark, pad, prettyKind, states, status, time } from './format.js'
 import { eventList } from './details.js'
 
 const shell = new Set([
@@ -13,6 +13,47 @@ const shell = new Set([
   'run_shell_command',
 ])
 const $ = (id) => document.getElementById(id)
+const hasScreen = (name) => name === 'live' || name === 'snapshots'
+const hasFeed = (name) => hasScreen(name) || name === 'terminal'
+const finished = (worker) => ['completed', 'stopped', 'failed'].includes(worker.state)
+// List workers from Sweatshop's open rooms, independently of the OS window
+// picker. One process can run many workers, each with its own report stream.
+function agentMenu(s, workers, agent, connected) {
+  const select = $('pcAgentSelect')
+  if (s.demo) {
+    select.parentElement.hidden = true
+    return
+  }
+  const groups = [[], [], []]
+  for (const worker of workers) {
+    const reporting = connected && worker.live && !finished(worker)
+    const group = !reporting ? 2 : active(worker.state) ? 0 : 1
+    const label = [
+      worker.name,
+      worker.roomLabel || brand[worker.provider],
+      worker.project,
+      reporting ? worker.tool || states[worker.state] : finished(worker) && states[worker.state],
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    groups[group].push('<option value="' + esc(worker.key) + '">' + esc(label) + '</option>')
+  }
+  const count = groups[0].length
+  $('pcAgentCount').textContent = count ? 'Agents · ' + count + ' working' : 'Agents'
+  const options = groups
+    .map((group, index) => {
+      if (!group.length) return ''
+      const name = ['Working now', 'Waiting', connected ? 'History' : 'Last known agents'][index]
+      return '<optgroup label="' + name + '">' + group.join('') + '</optgroup>'
+    })
+    .join('')
+  // A report arriving while the native menu is open must not reorder the
+  // choices beneath the pointer. The change handler revalidates the key.
+  if (s.options === options || (CSS.supports('selector(:open)') && select.matches(':open'))) return
+  s.options = options
+  select.innerHTML = options
+  select.value = agent.key
+}
 const button = (action, label, shape) =>
   '<button class="square" data-action="' +
   action +
@@ -140,6 +181,11 @@ export function createMonitor() {
       '<div class="pc-bar">' +
       mark(agent.provider) +
       '<h2 class="truncate"></h2><span id="pcPosition"></span><div class="spacer"></div>' +
+      '<label class="pc-agents">' +
+      icon('Users', 15) +
+      '<span id="pcAgentCount">Agents</span>' +
+      icon('ChevronDown', 13) +
+      '<select id="pcAgentSelect" aria-label="Switch agent"></select></label>' +
       button('pcPrev', 'Previous worker', 'ChevronLeft') +
       button('pcNext', 'Next worker', 'ChevronRight') +
       button('pcSize', 'Toggle large screen', 'Maximize') +
@@ -147,7 +193,13 @@ export function createMonitor() {
       '</div>' +
       '<div class="pc-tabs"><button data-pctab="live" class="active">' +
       icon('Monitor') +
-      'Live view</button><button data-pctab="terminal">' +
+      'Live view</button>' +
+      '<button data-pctab="snapshots" id="pcSnapshots"' +
+      (demo ? ' hidden' : '') +
+      '>' +
+      icon('Images') +
+      'Snapshots<span id="pcImageCount" hidden></span></button>' +
+      '<button data-pctab="terminal">' +
       icon('SquareTerminal') +
       'Terminal</button><button data-pctab="events">' +
       icon('History') +
@@ -156,6 +208,10 @@ export function createMonitor() {
       icon('MessageSquare') +
       '<span>Local chat</span></button></div>' +
       '<div class="pc-status"><span id="pcState"></span><span id="pcTool" class="truncate"></span><div class="spacer"></div><span id="pcSignal"></span></div>' +
+      '<div id="pcHistory" hidden><span id="pcHistoryNote" role="status"></span>' +
+      '<button id="pcWatchActive" data-action="pcWatchActive" hidden>' +
+      icon('Radio', 15) +
+      'Watch active worker</button><span id="pcNoActive"></span></div>' +
       '<div id="pcWorkspace" class="pc-split">' +
       workViewHTML() +
       '<div id="pcFeed" role="log" aria-label="Observed tool calls" tabindex="0"></div></div>' +
@@ -166,7 +222,7 @@ export function createMonitor() {
       '<button id="pcFollow" data-action="pcFollow"></button></div></div>' +
       '<div class="pc-chin"><i></i>Sweatshop</div>'
     el.hidden = false
-    s.work = createWorkView({ key: agent.key, demo })
+    s.work = createWorkView({ key: agent.key, demo, tab })
     $('pcFeed').addEventListener('click', (e) => {
       const b = e.target.closest('[data-record]')
       if (!b || session !== s) return
@@ -174,7 +230,7 @@ export function createMonitor() {
       s.work.show(Number(b.dataset.record))
     })
     $('pcFeed').addEventListener('scroll', () => {
-      if (session !== s || !['terminal', 'live'].includes(s.tab)) return
+      if (session !== s || !hasFeed(s.tab)) return
       const feed = $('pcFeed')
       if (s.follow && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 12) follow(false)
     })
@@ -190,14 +246,16 @@ export function createMonitor() {
     if (enabled) $('pcFeed').scrollTop = $('pcFeed').scrollHeight
   }
   function tab(name) {
-    if (!session || !['live', 'terminal', 'events', 'updates'].includes(name)) return
+    if (!session || (!hasFeed(name) && !['events', 'updates'].includes(name))) return
+    if (name === 'snapshots' && session.demo) return
+    const changed = session.tab !== name
     session.tab = name
     for (const btn of $('monitor').querySelectorAll('[data-pctab]'))
       btn.classList.toggle('active', btn.dataset.pctab === name)
-    session.work.setVisible(name === 'live')
-    $('pcWorkspace').hidden = !['terminal', 'live'].includes(name)
+    if (changed) session.work.setVisible(hasScreen(name))
+    $('pcWorkspace').hidden = !hasFeed(name)
     $('pcFollow').hidden = $('pcWorkspace').hidden || $('pcWorkspace').classList.contains('pc-focused')
-    $('pcWorkspace').classList.toggle('pc-split', name === 'live')
+    $('pcWorkspace').classList.toggle('pc-split', hasScreen(name))
     $('pcEvents').hidden = name !== 'events'
     $('updates').hidden = name !== 'updates'
     if (session.follow && !$('pcWorkspace').hidden) follow(true)
@@ -227,7 +285,7 @@ export function createMonitor() {
     s.previous = html
     s.lastCount = s.rows?.length
     box.innerHTML = html
-    if (['live', 'terminal'].includes(s.tab))
+    if (hasFeed(s.tab))
       box.scrollTop = s.follow ? box.scrollHeight : capped ? box.scrollHeight - distance : top
   }
   async function read(s) {
@@ -256,17 +314,29 @@ export function createMonitor() {
       s.busy = false
     }
   }
-  function draw(a, demo, connected, reading, progress = []) {
+  function draw(a, demo, connected, reading, progress = [], activeTarget, workers = [a]) {
     if (session?.key !== a.key || session.demo !== demo) open(a, demo)
     const s = session
     Object.assign(s, { agent: a, progress, connected })
+    agentMenu(s, workers, a, connected)
     $('monitor').querySelector('h2').textContent = a.name
     $('pcPosition').textContent = brand[a.provider] + ' · Desk ' + pad((a.seat % 20) + 1)
     update('pcState', status(a.state))
     $('pcTool').textContent = (a.tool ? a.tool + ' · ' : '') + prettyKind(a.kind)
     $('pcTool').title = a.project + ' · ' + time(a.lastAt)
-    $('pcSignal').textContent = demo ? 'Demo' : connected ? (a.live ? 'Live' : 'History') : 'Offline'
-    $('pcSignal').className = demo ? 'simulation' : connected && a.live ? 'online' : ''
+    const history = !demo && (!a.live || finished(a))
+    $('pcSignal').textContent = demo ? 'Demo' : !connected ? 'Offline' : history ? 'History' : 'Live'
+    $('pcSignal').className = demo ? 'simulation' : connected && !history ? 'online' : ''
+    $('pcHistory').hidden = !history
+    if (history) {
+      const ended = finished(a)
+      update('pcHistoryNote', ended ? 'This run has ended.' : 'No recent live reports.')
+      const jump = $('pcWatchActive')
+      jump.hidden = !activeTarget
+      jump.title = activeTarget ? 'View monitor for ' + activeTarget.name : ''
+      $('pcNoActive').hidden = !!activeTarget
+      update('pcNoActive', connected ? 'No active workers in open tabs.' : 'Live reports unavailable.')
+    }
     update('pcEvents', eventList(a, 24))
     $('monitor').querySelector('[data-pctab=updates]').hidden = !a.cap.updates
     if (!a.cap.updates && s.tab === 'updates') tab('live')

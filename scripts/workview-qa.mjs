@@ -29,7 +29,7 @@ const commands = [],
   errors = []
 let app, browser
 try {
-  sampleCrew(home)
+  const crew = sampleCrew(home)
   app = await startServer({ home, dataDir, env: {} })
   browser = await chromium.launch({ channel: process.env.HQ_BROWSER || 'chrome', headless: true })
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -121,6 +121,19 @@ try {
   assert.equal((await get('claude:team:child0', req.frame)).frame, null)
   const meta = JSON.stringify(await get(worker))
   for (const text of [png, 'cruiseSpeed', 'PRIVATE_TEST_PAYLOAD']) assert.ok(!meta.includes(text))
+  // New text-only reports must leave the last actual tool image on screen.
+  await click('#pcSnapshots')
+  await wait('#pcExpires')
+  await page.waitForFunction(() => document.querySelector('#pcContent img')?.naturalWidth > 300)
+  start('after-image', 'Bash', { command: 'git diff --stat' })
+  end('after-image', 'PRIVATE_TEST_PAYLOAD')
+  await page.locator('#pcFeed').filter({ hasText: 'git diff --stat' }).waitFor()
+  assert.equal(await page.locator('#pcContent img').getAttribute('src'), 'data:image/png;base64,' + png)
+  assert.equal(await page.evaluate(() => window.tracks.length), 0)
+  await shot('Worker-snapshots')
+  await click('[data-pctab=live]')
+  await click('#pcFeed [data-record="' + req.frame + '"]')
+  await wait('#pcContent img')
   await click('#pcEarlier')
   await wait('.diff-add')
   assert.match(await page.locator('#pcStamp').textContent(), /Pinned/)
@@ -133,6 +146,17 @@ try {
   assert.match(await page.locator('#pcContent').textContent(), /cruiseSpeed/)
   await click('#pcLatest')
   await page.locator('#pcContent').filter({ hasText: 'delta = 5' }).waitFor()
+  end('another', 'PRIVATE_TEST_PAYLOAD')
+  start('build', 'Bash', { command: 'npm run build' })
+  const latest = page.locator('#pcContent .act-console').filter({ hasText: 'npm run build' })
+  await latest.waitFor()
+  assert.equal(await page.locator('#pcContent .diff-add').count(), 0)
+  await click('#pcActivity')
+  await page.locator('#pcContent').filter({ hasText: 'delta = 5' }).waitFor()
+  await click('#pcLatest')
+  await latest.waitFor()
+  assert.equal(await page.evaluate(() => window.tracks.length), 0)
+  await shot('Worker-follow')
   await click('#pcPick')
   await page.waitForFunction(() => document.querySelector('#pcVideo')?.currentTime > 0.25)
   await click('#pcExpand')
@@ -154,6 +178,103 @@ try {
       () => window.tracks.length === 3 && window.tracks.every((t) => t.readyState === 'ended')
     )
   )
+  // A worker can finish while its monitor is open. Preserve history,
+  // provide a live alternative and never move the old video to a new desk.
+  // Closing a monitor leaves its worker selected. Return to Crew first.
+  await click('#detail [data-action=back]')
+  await click(selected)
+  await press('v')
+  await wait('#pcPick')
+  await page.evaluate(() => {
+    window.officeShare = { isShown: async () => true, cancel() {} }
+    window.setCovered = (hidden) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    document.getElementById('pcPick').addEventListener(
+      'click',
+      () => {
+        window.setCovered(true)
+      },
+      { once: true }
+    )
+  })
+  await click('#pcPick')
+  await page.waitForFunction(() => window.tracks.length === 4 && window.tracks.at(-1).enabled === false)
+  await page.evaluate(() => window.setCovered(false))
+  await page.waitForFunction(() => document.querySelector('#pcVideo')?.currentTime > 0.25)
+  crew.finish('child1')
+  await wait('#pcWatchActive')
+  assert.equal(
+    await page
+      .locator('#pcAgentSelect optgroup[label="History"] option[value="' + worker + '"]')
+      .count(),
+    1
+  )
+  assert.equal(await page.locator('#pcHistoryNote').textContent(), 'This run has ended.')
+  assert.equal(await page.evaluate(() => window.tracks.at(-1).readyState), 'live')
+  await shot('Worker-history')
+  const target = await page.locator('#pcWatchActive').getAttribute('title')
+  await click('#pcWatchActive')
+  await page.locator('#pcHistory').waitFor({ state: 'hidden' })
+  assert.equal(await page.evaluate(() => window.tracks.at(-1).readyState), 'ended')
+  assert.equal('View monitor for ' + (await page.locator('#monitor h2').textContent()), target)
+  await wait('#pcContent .act-console')
+  await wait('#pcFeed .pc-line')
+  await shot('Worker-current')
+  // The new worker has reports but no images. Never borrow a sibling's frame.
+  await click('#pcSnapshots')
+  const report = '#pcContent canvas[data-source=report]'
+  await wait(report)
+  assert.equal(await page.locator('#pcContent img').count(), 0)
+  assert.equal(await page.evaluate(() => window.tracks.length), 4)
+  await shot('Worker-report')
+  // A single chosen window frame must release the track before it is shown.
+  const takeStill = async () => {
+    const before = await page.evaluate(() => window.tracks.length)
+    await click('#pcPick')
+    await page.waitForFunction(
+      (n) => window.tracks.length === n + 1 && window.tracks.at(-1).readyState === 'ended',
+      before
+    )
+    const still = page.locator('#pcContent canvas[data-source=window]')
+    await still.waitFor()
+    await wait('#pcExpires')
+    assert.equal(await page.evaluate(() => window.tracks.at(-1).readyState), 'ended')
+    assert.ok(await page.evaluate(() => !document.getElementById('pcVideo').srcObject))
+    assert.deepEqual(await still.evaluate((c) => [c.width, c.height]), [640, 360])
+    return still.elementHandle()
+  }
+  const assertDiscarded = async (canvas) => {
+    assert.deepEqual(await canvas.evaluate((c) => [c.isConnected, c.width, c.height]), [false, 0, 0])
+    await canvas.dispose()
+  }
+  const first = await takeStill()
+  await shot('Worker-window-still')
+  await click('#pcDiscard')
+  await wait(report)
+  await assertDiscarded(first)
+  const second = await takeStill()
+  const replacement = await takeStill()
+  await assertDiscarded(second)
+  await page.locator('#pcAgentSelect').selectOption(worker)
+  await wait('#pcContent img')
+  await assertDiscarded(replacement)
+  assert.equal(await page.locator('#pcContent canvas[data-source=window]').count(), 0)
+  assert.ok(
+    await page.evaluate(
+      () => window.tracks.length === 7 && window.tracks.every((t) => t.readyState === 'ended')
+    )
+  )
+  await click('[data-pctab=live]')
+  await click('#pcPick')
+  await wait('#pcSnap')
+  await click('#pcSnap')
+  const frozen = await page.waitForSelector('#pcContent canvas[data-source=window]')
+  assert.equal(await page.evaluate(() => window.tracks.at(-1).readyState), 'ended')
+  await click('[data-pctab=terminal]')
+  await assertDiscarded(frozen)
+  await press('Escape')
   assert.ok(
     !(await page
       .evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))
@@ -166,7 +287,7 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Work view passed · automatic code and tool image refresh, pin and follow, selected-worker isolation, canvas video, stop on tab/worker/close, local-only previews'
+    'Work view passed · automatic code and tool image refresh, pin and follow, worker isolation, snapshots across commands, report fallback, window still capture and disposal, canvas video, Mac occlusion, history to active worker, stop on tab/worker/close, local-only previews'
   )
 } finally {
   await browser?.close()

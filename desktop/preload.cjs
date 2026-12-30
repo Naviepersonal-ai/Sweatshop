@@ -21,6 +21,8 @@ if (shareSupported) {
 contextBridge.exposeInMainWorld('officeShare', {
   supported: shareSupported,
   cancel: () => ipcRenderer.send('share:cancel'),
+  outcome: () => ipcRenderer.invoke('share:outcome'),
+  isShown: () => ipcRenderer.invoke('share:shown'),
 })
 contextBridge.exposeInMainWorld('deskBrowser', {
   command: (action, payload) => ipcRenderer.invoke('desk-browser:command', action, payload),

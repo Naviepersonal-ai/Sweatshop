@@ -1,4 +1,4 @@
-# Sweatshop 1.10.0
+# Sweatshop 1.10.4
 
 Walk around an office of coding agents on your Mac. Each root session gets its own room tab, even when two sessions use the same provider and project. Workers keep their desk, name, outfit and activity history between launches. Each floor has 20 workstations. A 21st worker opens a second floor.
 
@@ -106,17 +106,29 @@ Open **Leaderboard** for all rooms. It ranks currently working agents by distinc
 
 Click a worker’s screen or select them and press **V**. **Live view** opens beside the tool feed. In Live mode the office checks local records about once a second while the monitor is visible.
 
-- **Activity** shows a timeline, recent files or public progress, and available test counts, exit codes and timings.
-- When the coding client records a supported code edit or tool image, the latest preview appears automatically. An edit shows the requested change and can still fail. Use **View edit**, **View image** or the preview arrows to pin a report. Click **Latest** to follow new previews again.
+Choose **Agents** in the top bar of the monitor to switch between individual workers in the open tabs. **Working now** appears first. If this run has ended, **Watch active worker** jumps to a working desk, preferring the same room. Background subagents can share one terminal or run without any window. Each agent’s reports work without screen sharing.
+
+- **Agent activity** shows the most recent available command or file, public progress, a timeline, and reported test counts, exit codes and timings. A newer report with a hidden preview is labeled separately.
+- **Live view** keeps the latest tool image visible as new commands arrive in the feed. A code edit shows a requested change that can still fail. After an edit, a new command returns the display to activity. **Last preview** reopens the previous visual.
 - **Terminal** gives filtered commands and file targets more room. Scroll up to pause automatic scrolling, then click **Jump to latest** to catch up.
 
 **Events** shows the worker’s recent activity, including tool and approval reports. On a compatible Codex connection, **Updates → Show public Codex updates** displays recent public commentary on request.
 
 The monitor is read-only. Reports come from local records and can contain sensitive text or images. Review them before sharing your screen.
 
-### Watch a window
+### See temporary snapshots
 
-For live video, choose **Watch window** in a worker’s **Live view** and pick the app window showing that worker’s work. Supported browsers can also offer a single tab. The video stays local, with no audio or recording. Click **Stop watching** to end the stream. Switching workers, leaving **Live view** or hiding the office also stops it. Demo uses simulated activity and has no window picker.
+In Live mode, press **V** on a worker and choose **Snapshots**. The newest image returned by that worker’s tools appears automatically. Use the preview arrows to pin an older picture, click the picture to see it at actual size and choose **Follow latest** to resume. Switch workers with **Agents** to browse another worker’s snapshots.
+
+If the worker has no recent images, the tab shows available code edits or **Report snapshot** cards drawn from filtered tool reports. These work for background agents without a desktop window. Sweatshop never captures your Mac screen automatically.
+
+**Clears at** shows when the temporary copy expires, ten minutes after the original report. The app keeps up to 16 tool images and 16 edits per worker in memory. Older previews can drop out sooner under the shared memory limit. Snapshots stay out of the photo album. The original coding client records are untouched.
+
+### Watch your own window
+
+For a single picture, choose **Snapshots → Snap my window** and select a window. Sharing stops after one frame. If you’re already watching a window in **Live view**, click **Take snapshot** to freeze one frame and stop the video. Click **Delete now** to clear the picture. It also clears when you leave the tab, switch workers, close or hide the monitor, replace the picture or reach ten minutes.
+
+For optional local video, choose **Live view → Watch my window**. On macOS 15 or newer, Sweatshop can ask Apple to share a single window for this session when the app lacks saved access. Select the window in the macOS picker and confirm sharing. If Sweatshop already has access, filter its list by window title or click **Refresh** after restoring a minimized window. Supported browsers can also offer a single tab. The video stays local, with no audio or recording. Click **Stop watching** to end the stream. Switching workers, leaving **Live view** or hiding the office also stops it. Demo uses simulated activity and has no window picker.
 
 ## Announce to the crew
 

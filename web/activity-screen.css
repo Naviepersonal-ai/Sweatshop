@@ -31,7 +31,7 @@
 }
 .act-project,
 .act-project b,
-.act-head,
+.act-heading,
 .act-results,
 .act-files > div,
 .act-tip {
@@ -42,8 +42,9 @@
 .act-project,
 .act-results,
 .act-files > div,
-.act-task small,
-.act-clock small,
+.act-heading,
+.act-phase,
+.act-hidden,
 .act-chart,
 .act-progress time {
   font: 500 11px/1.45 var(--mono);
@@ -55,31 +56,55 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.act-head {
-  justify-content: space-between;
-  gap: 16px;
-}
-.act-task {
-  min-width: 0;
-}
-.act-task strong,
-.act-clock b {
-  font: 500 clamp(16px, 3.4cqw, 22px)/1.35 var(--mono);
-  letter-spacing: -0.03em;
-}
-.act-task small,
-.act-clock small {
-  margin-top: 4px;
-}
-.act-clock {
+.act-console {
+  background: #0b1019;
+  border: 1px solid #35425a;
+  border-radius: 9px;
+  overflow: hidden;
   flex-shrink: 0;
-  text-align: right;
+}
+.act-heading {
+  padding: 7px 12px;
+  background: #1c2739;
+  border-bottom: 1px solid #303b4e;
+}
+.act-heading b {
+  color: #c5d6ff;
+}
+.act-heading span {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.act-console code,
+.act-unavailable {
+  display: block;
+  color: #eef3ff;
+  font: 500 clamp(13px, 2.5cqw, 16px)/1.5 var(--mono);
+  padding: 9px 12px 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 9.75em;
+  overflow: auto;
+}
+.act-console code span {
   color: var(--accent);
+  margin-right: 8px;
+}
+.act-unavailable {
+  color: var(--muted);
+}
+.act-phase {
+  padding: 0 12px 9px;
+}
+.act-hidden {
+  padding: 7px 12px;
+  border-top: 1px solid #2c3749;
+  overflow-wrap: anywhere;
 }
 .act-results {
   flex-wrap: wrap;
   gap: 5px 12px;
-  margin-top: -4px;
+  padding: 0 12px 9px;
 }
 .act-chart {
   background: #0b1019a6;
@@ -178,9 +203,6 @@
   .act-lane {
     line-height: 19px;
   }
-  .act-head {
-    gap: 8px;
-  }
   .act-note {
     grid-template-columns: 1fr;
     gap: 0;
@@ -191,13 +213,13 @@
 }
 @container (min-width: 650px) {
   .act-body {
-    gap: 20px;
-    padding-block: 22px;
+    gap: 14px;
+    padding-block: 16px;
   }
   .act-chart {
-    padding-block: 14px;
+    padding-block: 10px;
   }
   .act-lane {
-    line-height: 26px;
+    line-height: 20px;
   }
 }

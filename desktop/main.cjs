@@ -11,6 +11,7 @@ const {
   dialog,
   ipcMain,
   desktopCapturer,
+  systemPreferences,
   shell,
 } = require('electron')
 const { join, resolve } = require('node:path')
@@ -21,7 +22,7 @@ const { createLocalModel } = require('./local-model.cjs')
 const { bindPhotos } = require('./photos.cjs')
 const { bindGame } = require('./game.cjs')
 const { bindVoices } = require('./voice.cjs')
-const { bindWindowPicker } = require('./share.cjs')
+const { bindWindowPicker, loadMacPicker, windowAccess } = require('./share.cjs')
 const { bindDeskBrowser } = require('./browser.cjs')
 const { createOffline } = require('./offline.cjs')
 const mac = process.platform === 'darwin'
@@ -108,6 +109,29 @@ function command(name) {
     if (alive() && !win.webContents.isDestroyed()) win.webContents.send('office-menu', name)
   }
 }
+async function windowSharingSettings() {
+  if (!mac || !alive() || quitting) return
+  const { screen } = windowAccess(systemPreferences, null)
+  const detail =
+    screen === 'restricted'
+      ? 'macOS restricts screen sharing. Worker reports are available in Live view.'
+      : screen === 'granted'
+        ? 'This copy of Sweatshop has Screen Recording access. Watch my window lists available windows. Workers running in the background may share a single editor or terminal.'
+        : 'This copy has no saved Screen Recording access. Use Watch my window to share one window for this session. For the window list, authorize the installed copy of Sweatshop in Screen Recording settings, then quit and reopen it.'
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'info',
+    message: 'Window sharing',
+    detail: 'For subagents, open a monitor and choose Agents. No screen access is needed.\n\n' + detail,
+    buttons: ['Done', 'Screen Recording settings…', 'Show installed app'],
+    defaultId: 0,
+    cancelId: 0,
+  })
+  if (response === 1)
+    await shell.openExternal(
+      'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
+    )
+  if (response === 2) shell.showItemInFolder(resolve(process.execPath, '../../..'))
+}
 function menus(browser) {
   const connections = {
     label: 'Connections…',
@@ -147,6 +171,20 @@ function menus(browser) {
       submenu: [
         { label: 'Show office', accelerator: 'CmdOrCtrl+O', click: show },
         ...(!mac ? [connections] : []),
+        ...(mac && app.isPackaged
+          ? [
+              {
+                label: 'Window sharing…',
+                click: () =>
+                  windowSharingSettings().catch(() =>
+                    dialog.showErrorBox(
+                      'Window sharing',
+                      'Open Privacy & Security in System Settings and select Screen Recording.'
+                    )
+                  ),
+              },
+            ]
+          : []),
         hide,
         ...(!mac ? [sep, quit] : []),
       ],
@@ -221,7 +259,18 @@ function isolate(contents) {
     source === contents &&
     requested === 'clipboard-sanitized-write' &&
     source.getURL().startsWith(office.origin + '/')
-  const pick = mac && bindWindowPicker({ win, origin: office.origin, ipcMain, Menu, desktopCapturer })
+  const pick =
+    mac &&
+    bindWindowPicker({
+      win,
+      origin: office.origin,
+      ipcMain,
+      BrowserWindow,
+      desktopCapturer,
+      systemPreferences,
+      app,
+      macPicker: loadMacPicker(app.isPackaged),
+    })
   session.setPermissionRequestHandler((source, requested, cb, details) => {
     if (requested === 'display-capture' && pick && !quitting) return pick(source, details, cb)
     cb(permission(source, requested))
@@ -384,7 +433,15 @@ async function open() {
   show()
 }
 
-if (!app.requestSingleInstanceLock()) app.quit()
+// A LaunchServices check must run under the installed bundle's own identity.
+// It neither starts the office nor enumerates, selects or captures a window.
+if (mac && process.argv.includes('--check-window-access')) {
+  app.whenReady().then(() => {
+    const info = windowAccess(systemPreferences, loadMacPicker(app.isPackaged))
+    console.log('SWEATSHOP_WINDOW_CHECK ' + JSON.stringify({ version: app.getVersion(), ...info }))
+    app.quit()
+  })
+} else if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', show)
   app.on('activate', show)

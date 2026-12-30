@@ -1,7 +1,7 @@
 // Monitor details travel beside the event. A snapshot, a log of an event or
 // a SQLite write cannot pick them up by copying or serializing the event.
 import { createHash } from 'node:crypto'
-import { WorkFrames, stageFrame } from './frames.mjs'
+import { WorkFrames, stageFrame, frameTTL as ttl } from './frames.mjs'
 import { describeTool, cleanPreview, editPreview } from './preview.mjs'
 
 const annotations = new WeakMap()
@@ -21,7 +21,6 @@ export function annotateResult(event, summary) {
 const starts = new Set(['PreToolUse', 'BeforeTool'])
 const ends = new Set(['PostToolUse', 'PostToolUseFailure', 'AfterTool', 'ToolFailed'])
 const errors = new Set(['PostToolUseFailure', 'ToolFailed'])
-const ttl = 600_000
 const maxRows = 64
 const maxWorkers = 200
 

@@ -6,6 +6,16 @@ const phases = {
   error: 'Failed',
   approval: 'Approval requested',
 }
+const finished = (agent) => ['completed', 'failed', 'stopped'].includes(agent.state)
+const shellTools = new Set([
+  'Bash',
+  'PowerShell',
+  'shell',
+  'exec',
+  'exec_command',
+  'shell_command',
+  'run_shell_command',
+])
 const fileTools = new Set([
   'Read',
   'Write',
@@ -29,22 +39,12 @@ function signal(agent, demo, error, connected) {
   if (demo) return ['amber', 'Play', 'Simulated']
   if (!connected || agent.state === 'disconnected') return ['dim', 'Unplug', 'Offline']
   if (error) return ['amber', 'CirclePause', 'Feed paused']
-  if (!agent.live) return ['dim', 'History', 'History']
+  if (finished(agent) || !agent.live) return ['dim', 'History', 'History']
   if (['waiting', 'approval'].includes(agent.state)) return ['amber', 'CirclePause', 'Waiting']
   return ['mint', 'Radio', 'Live']
 }
 
-function toolHeader(agent, row, running) {
-  const tool = row?.tool || agent.tool
-  const phase = row ? phases[row.phase] : null
-  const title = row?.text || tool || states[agent.state] || 'Worker'
-  const subtitle = [
-    row?.text && tool,
-    phase || (agent.kind && prettyKind(agent.kind)),
-    time(row ? observedAt(row) : agent.lastAt),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+function timing(agent, row, running) {
   let ms = row?.result?.durationMs
   let label = 'Duration'
   if (!measured(ms) && row?.endedAt > row?.at) ms = row.endedAt - row.at
@@ -58,12 +58,45 @@ function toolHeader(agent, row, running) {
     ms = Date.now() - row.at
     label = 'Since start'
   }
-  const timer = measured(ms)
-    ? `<div class="act-clock"><b>${elapsed(ms)}</b><small>${label}</small></div>`
-    : ''
-  return `<div class="act-head">
-    <div class="act-task"><strong class="truncate" title="${esc(title)}">${esc(title)}</strong>
-    <small class="truncate">${esc(subtitle)}</small></div>${timer}
+  return measured(ms) ? label + ' ' + elapsed(ms) : ''
+}
+
+// A trailing, unpaired tool result may have no preview. Keep the last
+// displayable command and its own timing separate from that newer report.
+function workSurface(agent, reports, preview, running, historical) {
+  const latest = reports.at(-1)
+  const row = preview || latest
+  const tool = row?.tool || agent.tool
+  const label = row && row !== latest ? 'Earlier preview' : historical ? 'Last report' : 'Latest report'
+  const shell = shellTools.has(tool)
+  const file = fileTools.has(tool)
+  const symbol = shell ? 'SquareTerminal' : file ? 'FileCode2' : 'Activity'
+  const meta = (entry, current) =>
+    [
+      entry ? phases[entry.phase] : agent.kind && prettyKind(agent.kind),
+      time(entry ? observedAt(entry) : agent.lastAt),
+      timing(agent, entry, running && current),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  const body = preview
+    ? `<code>${shell ? '<span aria-hidden="true">$</span>' : ''}${esc(preview.text)}</code>`
+    : `<div class="act-unavailable">${latest ? 'Preview hidden' : esc(states[agent.state] || 'No tool reports yet')}</div>`
+  const result = reports.findLast((report) =>
+    ['exitCode', 'passed', 'skipped', 'failed', 'tests'].some((key) =>
+      Number.isSafeInteger(report.result?.[key])
+    )
+  )
+  const hidden =
+    row !== latest
+      ? `<div class="act-hidden">Newer report · ${esc(latest.tool)} · ${esc(meta(latest, true))} · Preview hidden</div>`
+      : ''
+  return `<div class="act-console">
+    <div class="act-heading">${icon(symbol, 15)}<b class="truncate">${esc(tool || 'Worker')}</b><span>${label}</span></div>
+    ${body}
+    <div class="act-phase">${esc(meta(row, row === latest))}</div>
+    ${results(result, row)}
+    ${hidden}
   </div>`
 }
 
@@ -140,13 +173,19 @@ function timeline(agent, rows, progress) {
 
 export function activityScreen({ agent, rows, progress = [], demo, error, connected }) {
   const [tone, symbol, label] = signal(agent, demo, error, connected)
-  const reports = (rows || []).toSorted((a, b) => observedAt(a) - observedAt(b))
-  const latest = reports.at(-1)
-  const running = (demo || (connected && !error && agent.live)) && active(agent.state)
-  const updates = progress.filter(
-    (p) => (!p.kind || p.kind === 'update') && (!p.key || p.key === agent.key)
+  const reports = (rows || [])
+    .filter((row) => !row.key || row.key === agent.key)
+    .toSorted((a, b) => observedAt(a) - observedAt(b))
+  const preview = reports.findLast(
+    (row) => typeof row.text === 'string' && row.text.trim() && row.text.trim() !== '…'
   )
-  const note = demo ? 'This desk shows simulated activity.' : 'Choose Watch window for live video.'
+  const running = (demo || (connected && !error && agent.live)) && active(agent.state)
+  const updates = progress
+    .filter((p) => (!p.kind || p.kind === 'update') && (!p.key || p.key === agent.key))
+    .sort((a, b) => a.at - b.at)
+  const note = demo
+    ? 'This desk shows simulated activity.'
+    : 'This agent reports its work here. Use Agents to switch workers. No screen sharing needed.'
   const messages = updates
     .slice(-2)
     .reverse()
@@ -156,14 +195,10 @@ export function activityScreen({ agent, rows, progress = [], demo, error, connec
     <div class="act-body">
       <div class="act-project">${icon('Folder', 14)}<span class="truncate">${esc(agent.project)}</span>
         <b class="act-${tone}">${icon(symbol, 13)}${label}</b></div>
-      ${toolHeader(agent, latest, running)}
-      ${results(
-        reports.findLast((row) => row.result),
-        latest
-      )}
+      ${workSurface(agent, reports, preview, running, !demo && (!agent.live || finished(agent)))}
+      ${messages ? `<div class="act-progress"><b>Public progress</b>${messages}</div>` : recentFiles(reports, preview)}
       ${timeline(agent, reports, updates)}
-      ${messages ? `<div class="act-progress"><b>Public progress</b>${messages}</div>` : recentFiles(reports, latest)}
-      <small class="act-tip">${icon(demo ? 'Info' : 'AppWindow', 14)}${note}</small>
+      <small class="act-tip">${icon(demo ? 'Info' : 'Users', 14)}${note}</small>
     </div>
   </section>`
 }

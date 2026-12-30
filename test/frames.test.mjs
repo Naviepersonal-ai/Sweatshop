@@ -40,13 +40,9 @@ test('a staged frame requires the original annotation, matching event and call, 
   const anotherOffice = new WorkFrames()
   first.accept(anotherOffice)
   assert.equal(anotherOffice.frame(key, rows, id, now), null)
-  for (const [worker, visible] of [
-    [other, rows],
-    [key, [second.row]],
-  ]) {
-    assert.deepEqual(frames.list(worker, visible, now).items, [])
-    assert.equal(frames.frame(worker, visible, id, now), null)
-  }
+  assert.deepEqual(frames.list(other, rows, now).items, [])
+  assert.equal(frames.frame(other, rows, id, now), null)
+  assert.deepEqual(frames.frame(key, [second.row], id, now), { image })
   frames.close()
   assert.equal(frames.frame(key, rows, id, now), null)
 })
@@ -179,7 +175,7 @@ test('only a local report can enrich a completed relay row with a redacted edit'
   assert.deepEqual(edit.lines.at(-1), { type: 'add', text: 'return price * count' })
 })
 
-test('image results stay off the event and disappear as soon as their earlier start row expires', (t) => {
+test('images expire ten minutes after the tool result, independently of earlier start rows', (t) => {
   const feed = new MonitorFeed()
   t.after(() => feed.close())
   const start = report('PreToolUse', 'read', now - 100)
@@ -197,6 +193,67 @@ test('image results stay off the event and disappear as soon as their earlier st
   assert.doesNotMatch(JSON.stringify([end, annotation(end), rows, items]), /base64/)
   assert.deepEqual(feed.frame(key, id, expiry - 101), { image })
   assert.equal(feed.frame(other, id, now), null)
-  assert.deepEqual(feed.visuals(key, expiry - 100).items, [])
-  assert.equal(feed.frame(key, id, expiry - 100), null)
+  feed.prune(expiry - 100)
+  assert.deepEqual(feed.read(key, expiry - 100), [])
+  assert.deepEqual(feed.visuals(key, expiry - 1).items, items)
+  assert.deepEqual(feed.frame(key, id, expiry - 1), { image })
+  assert.deepEqual(feed.visuals(key, expiry).items, [])
+  assert.equal(feed.frame(key, id, expiry), null)
+})
+
+test('a busy agent retains its images when later edits and commands displace the associated rows', (t) => {
+  const feed = new MonitorFeed()
+  t.after(() => feed.close())
+  const record = (e) => feed.record(e, annotation(e), 'local', now)
+  const old = now - 1000
+  record(annotateImage(report('PostToolUse', 'shot', old), image))
+  const [shot] = feed.visuals(key, now).items
+  for (let n = 0; n < 18; n++) {
+    record(
+      report('PreToolUse', 'edit-' + n, old + 1 + n, 'Edit', {
+        file_path: 'src/total.ts',
+        old_string: 'return a',
+        new_string: 'return b',
+      })
+    )
+  }
+  const previews = feed.visuals(key, now).items
+  assert.equal(previews.length, 17)
+  assert.deepEqual(previews[0], shot)
+  const edit = previews.at(-1)
+  assert.ok(feed.frame(key, edit.id, now).edit)
+  for (let n = 0; n < 70; n++) record(report('PreToolUse', 'cmd-' + n, old + 20 + n))
+  assert.equal(feed.read(key, now).length, 64)
+  assert.deepEqual(feed.visuals(key, now).items, [shot])
+  assert.equal(feed.frame(key, edit.id, now), null)
+  assert.deepEqual(feed.frame(key, shot.id, now), { image })
+  assert.equal(feed.frame(other, shot.id, now), null)
+  assert.deepEqual(feed.visuals(other, now).items, [])
+  assert.doesNotMatch(JSON.stringify(shot), /base64|ref|eventId|shot/)
+  // A replay may be assigned a new row ID, or have a later timestamp.
+  const replay = () =>
+    record(annotateImage(report('PostToolUse', 'shot', now), 'data:image/png;base64,AAAA'))
+  replay()
+  assert.deepEqual(feed.visuals(key, now).items, [shot])
+  assert.deepEqual(feed.frame(key, shot.id, now), { image })
+  feed.prune(old + 600_000)
+  replay()
+  assert.deepEqual(feed.visuals(key, old + 600_000).items, [])
+})
+
+test('an idle pool drops image bytes on its deadline without a subsequent scan', (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now })
+  const frames = new WorkFrames()
+  const first = stage(1, { image }, now - 599_950)
+  const waiting = stage(2, { image }, now - 599_950)
+  first.accept(frames)
+  const [{ id }] = frames.list(key, [], now).items
+  t.mock.timers.tick(49)
+  assert.deepEqual(frames.frame(key, [], id, now), { image })
+  t.mock.timers.tick(1)
+  // Pass the old time to prove both pools have already released the payloads.
+  waiting.accept(frames)
+  assert.equal(frames.frame(key, [], id, now), null)
+  assert.deepEqual(frames.list(key, [], now).items, [])
+  frames.close()
 })

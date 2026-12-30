@@ -28,6 +28,7 @@ function fixture({ origin, preload, picker }) {
     }
     const pick = bindWindowPicker({
       win,
+      BrowserWindow,
       origin,
       ipcMain,
       desktopCapturer: {
@@ -35,14 +36,6 @@ function fixture({ origin, preload, picker }) {
           results.sources.push(options)
           return [{ id: 'window:999999999:0', name: 'Synthetic editor' }]
         },
-      },
-      Menu: {
-        buildFromTemplate: (items) => ({
-          popup({ callback }) {
-            callback()
-            items.find((item) => item.label?.includes('Synthetic editor')).click()
-          },
-        }),
       },
     })
     if (!displayHandler) throw Error('Missing window picker')
@@ -154,7 +147,20 @@ try {
   assert.deepEqual(audio.sources, [])
   assert.deepEqual(audio.displays, [])
   assert.deepEqual(audio.permissions[1], { ...video, mediaTypes: ['audio', 'video'], allow: false })
-  const { permissions, displays, sources } = await click('#share')
+  const [sheet] = await Promise.all([
+    app.waitForEvent('window', { timeout: 6000 }),
+    page.click('#share'),
+  ])
+  sheet.setDefaultTimeout(5000)
+  await sheet.waitForURL(/window-picker\.html$/)
+  const choice = sheet.getByRole('button', { name: 'Synthetic editor' })
+  await choice.waitFor()
+  assert.equal(await sheet.evaluate(() => typeof window.officeShare), 'undefined')
+  await choice.evaluate((button) => button.click())
+  assert.deepEqual(await app.evaluate(() => globalThis.results.displays), [])
+  await choice.click()
+  await page.waitForSelector('body[data-state="error"]')
+  const { permissions, displays, sources } = await app.evaluate(() => globalThis.results)
   assert.deepEqual(permissions[2], { ...video, allow: true })
   assert.deepEqual(
     sources.map((s) => s.types),

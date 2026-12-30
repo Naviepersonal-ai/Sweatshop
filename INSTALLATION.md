@@ -1,4 +1,4 @@
-# Install Sweatshop 1.10.0
+# Install Sweatshop 1.10.4
 
 ## Apple Silicon Mac
 
@@ -51,15 +51,27 @@ The speaker button controls local speech playback. The Mac app uses the built-in
 
 ## Monitor and local chat
 
-Click a worker’s screen or select a worker and press **V**. **Live view** follows supported code edits and images embedded in local tool records. **Activity** shows a timeline and any available public progress, file targets and numeric test or command results. **Terminal** shows the tool feed alone. **Events** works even without previews. With a compatible Codex observer, **Updates → Show public Codex updates** requests recent public commentary.
+Click a worker’s screen or select a worker and press **V**. Use **Agents** at the top of the monitor to select a subagent from an open tab. The menu groups working agents, waiting agents and history. **Watch active worker** jumps from a finished run to a working agent. A subagent running in the background may have no window of its own. The monitor follows its local reports automatically.
 
-The service keeps up to 64 tool reports and 16 visual previews per worker from the last ten minutes in memory. Scans can repopulate the feed from recent records after a restart. The office database and general snapshots exclude preview content. Sweatshop filters text and omits raw terminal output. Images can show anything the tool returned. Review the monitor for sensitive details before sharing it.
+**Live view** keeps the latest tool image on screen while new commands appear alongside it. **Activity** shows a timeline and any available public progress, file targets and numeric test or command results. **Terminal** shows the tool feed alone. **Events** works even without previews. With a compatible Codex observer, **Updates → Show public Codex updates** requests recent public commentary.
 
-### Optional window video
+### Temporary snapshots
 
-The reports above need no screen sharing permission. In **Live view**, choose **Watch window** to pick an open app window on Mac or an individual window or tab in a compatible browser. Review any system permission prompt. Full displays and audio are excluded. The window video stays in the monitor and never enters the service or photo album.
+1. In Live mode, open a worker’s monitor with **V** and click **Snapshots**. The badge counts recent tool images. The newest appears first. When the worker has no images, the tab shows recent code edits or a **Report snapshot** made from a filtered tool report.
+2. Use the preview arrows to review older pictures. Click an image to toggle actual size. Choose **Follow latest** to pick up new images automatically. **Agents** changes workers without leaving the tab.
+3. Check **Clears at** for the expiry time. Pinning an image does not extend its lifetime.
 
-Choose **Stop watching** to end the video. Changing workers or monitor tabs, closing the monitor or hiding the office also stops it. Choose the window again to resume. Demo has no window video.
+Sweatshop keeps up to 64 tool reports, 16 tool images and 16 code edits per worker in memory for up to ten minutes from each report. All workers share a limit of 256 visual previews and 32 MiB, so older previews can disappear sooner. Scans can repopulate the feed from recent coding client records after a restart. Expiry leaves those originals untouched. The office database and photo album exclude monitor snapshots. Sweatshop filters text and omits raw terminal output. Images can show anything the tool returned. Review the monitor for sensitive details before sharing it.
+
+### Optional window capture
+
+Agent snapshots need no screen sharing permission. Sweatshop captures a window only when you choose one. Review any system permission prompt. Full displays and audio are excluded. Window pictures and video stay in the monitor and never enter the service or photo album.
+
+For one picture, choose **Snapshots → Snap my window**. Select the app window on your Mac or a window or tab in a compatible browser. Sharing stops after capture. The monitor labels this picture **Your window**. Use **Delete now** to clear it immediately. The app clears it automatically after ten minutes or sooner if you replace it, leave **Snapshots**, switch workers, close the monitor or hide the office.
+
+For video, choose **Live view → Watch my window** and select a window. **Take snapshot** captures a single frame and stops playback.
+
+Choose **Stop watching** to end the video. Changing workers or monitor tabs, closing the monitor or hiding the office also stops it. If another window fully covers Sweatshop on Mac, return within 30 seconds to resume video. To check which copy has permission, open **Office → Window sharing…**. Demo has no window video.
 
 ### Local chat
 
@@ -75,7 +87,7 @@ Local chat never calls a coding provider or sends the conversation to the office
 
 The [three inventory slots](README.md#use-the-three-inventory-slots) work in Live and Demo. Use **1** for the whip, **2** for the camera and **3** for the album. Press **Q** to swing. In first person, aim at a nearby worker. The effect stays in the office and cannot send a command or change a ranking.
 
-With the camera out, use **R** to switch lenses, **P** to pose and **Space** to take a photo. **Esc** cancels a timer before putting the camera away. Photos come from the office renderer alone. Taking a photo requires no webcam or screen sharing permissions and excludes **Watch window** video. Review desk screens for names and project details before sharing.
+With the camera out, use **R** to switch lenses, **P** to pose and **Space** to take a photo. **Esc** cancels a timer before putting the camera away. Photos come from the office renderer alone. Taking a photo requires no webcam or screen sharing permissions and excludes **Watch my window** video. Review desk screens for names and project details before sharing.
 
 The desktop app keeps the album in the profile’s `Photos` folder, normally `~/.agent-hq/Photos/`. Open a photo and click **Show in Finder** to locate the JPEG. Photos survive a restart. Back up the folder before deleting the profile. The development browser keeps its own album in IndexedDB for the current origin. Use **Download** to keep a copy if you change ports or clear browser storage.
 
@@ -151,7 +163,9 @@ Build a fresh desktop bundle and archive with `npm run package`. The command rep
 - **Empty office** — Select **All projects** and click **Live**. Check the paths above for a recent local session and confirm the app can read it. The green Live dot indicates a connection to the office service. If records are unavailable, try the optional hooks and check **Servers** after starting a fresh session.
 - **Unknown** — The latest state is uncertain or a working agent has gone two minutes without a fresh report. Recent external Codex metadata may only show a start or an ending. **Disconnected** can result from a lost source or 15 minutes without evidence.
 - **Empty Terminal** — Check **Events** for recent reports. The client may have provided only a tool name, the preview may have expired, or the command may have been filtered. A report can arrive after a tool has already returned.
-- **Only activity appears** — The provider may have omitted a tool image or supported edit. Sweatshop never opens files to build these previews. For live video, open the desired window first, then choose **Watch window** and check screen sharing permissions if the picker fails.
+- **I only see my windows** — Cancel the window picker and choose **Agents** in the monitor. Background agents appear there even when they share a terminal.
+- **Only activity or a report snapshot appears** — The worker may have no recent supported tool images. Sweatshop reads images embedded in tool results and never opens project files to build previews. For a picture of an open editor or terminal, choose **Snapshots → Snap my window**.
+- **The window picker is empty** — Restore minimized windows from the Dock first. On macOS 15 or newer, Sweatshop tries Apple’s picker if its own list is empty or it lacks saved access. Select the app window and confirm sharing for this session. Some older Macs require enabling Sweatshop in **Privacy & Security → Screen & System Audio Recording** and reopening it.
 - **Chat shortcuts type letters** — Leave the text field before using **G**, **T**, **K**, **X** or **Shift+Q**. Inside the chat field, these keys type normally.
 - **Missing photo** — Check that the shutter says “Saved to album”. Open the same app profile and press **3**. The album skips damaged or externally modified files.
 - **No 3D** — The 3D views require WebGL 2. The 2D office remains usable and is the lighter default.

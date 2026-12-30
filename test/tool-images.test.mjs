@@ -9,7 +9,7 @@ import { createClaudeScanner } from '../server/live-claude.mjs'
 import { createCodexScanner } from '../server/live-codex.mjs'
 import { createGeminiScanner } from '../server/live-gemini.mjs'
 import { annotation, MonitorFeed } from '../server/monitor.mjs'
-import { codexImage } from '../server/tool-images.mjs'
+import { claudeImage, codexImage, geminiImage } from '../server/tool-images.mjs'
 
 const png = icon(24).toString('base64')
 const pngURL = 'data:image/png;base64,' + png
@@ -64,6 +64,64 @@ test('Claude pairs image results across scans and excludes prompts, attachments,
   assert.deepEqual(await images(), [pngURL])
   row('user', 1000, end('good'))
   assert.deepEqual(await images(), [pngURL])
+})
+
+test('a Claude workflow worker captures only the matched tool’s last valid MCP image', async (t) => {
+  const { append, images } = fixture(
+    t,
+    createClaudeScanner,
+    'claude:room:child',
+    '.claude',
+    'projects',
+    'office',
+    'room',
+    'subagents',
+    'workflows',
+    'pass',
+    'agent-child.jsonl'
+  )
+  const block = { type: 'image', mimeType: 'image/png', data: png }
+  const row = (type, age, content) =>
+    append({
+      type,
+      sessionId: 'room',
+      agentId: 'child',
+      timestamp: stamp(age),
+      message: { content },
+    })
+  row('assistant', 5000, [{ type: 'tool_use', name: 'Read', id: 'read', input: {} }])
+  row('user', 4000, [block, { type: 'tool_result', tool_use_id: 'sibling', content: [block] }])
+  assert.deepEqual(await images(), [])
+  row('user', 3000, [
+    {
+      type: 'tool_result',
+      tool_use_id: 'read',
+      content: [
+        block,
+        { type: 'image', mime_type: 'image/webp', data: webp },
+        { ...block, type: 'text' },
+      ],
+    },
+  ])
+  assert.deepEqual(await images(), [webpURL])
+  assert.equal(claudeImage({ ...block, source: { type: 'url', url: 'file:///unrelated' } }), undefined)
+})
+
+test('adapter image envelopes keep the same inline-only and result identity boundaries', () => {
+  const nested = (url) => ({ type: 'image_url', image_url: { url } })
+  assert.equal(codexImage(nested(pngURL)), pngURL)
+  assert.equal(codexImage(nested('https://example.invalid/image.png')), undefined)
+  assert.equal(codexImage(nested('file:///private/shot.png')), undefined)
+  assert.equal(codexImage(nested('data:image/jpeg;base64,' + png)), undefined)
+  const blob = { inline_data: { mime_type: 'image/png', data: png } }
+  const response = { id: 'shot', name: 'read_file', parts: [blob] }
+  const call = (...result) => geminiImage({ id: 'shot', name: 'read_file', result })
+  assert.equal(call({ function_response: response }), pngURL)
+  assert.equal(call({ type: 'image', mimeType: 'image/webp', data: webp }), webpURL)
+  assert.equal(call({ function_response: { ...response, id: 'other' } }, blob), undefined)
+  assert.equal(call({ function_response: { ...response, name: 'other' } }, blob), undefined)
+  assert.equal(call({ functionResponse: response, function_response: response }, blob), undefined)
+  assert.equal(call({ file_data: { file_uri: pngURL } }), undefined)
 })
 
 test('Codex takes the last inline image only from a matching function or custom tool output', async (t) => {

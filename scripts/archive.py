@@ -12,22 +12,22 @@ GROUPS = {
         ".gitignore .prettierrc package.json package-lock.json README.md AGENTS.md "
         "ARCHITECTURE.md INSTALLATION.md PROGRESS.md TESTING.md"
     ),
-    "desktop": "icon.cjs main.cjs preload.cjs local-model.cjs offline.cjs photos.cjs voice.cjs game.cjs share.cjs browser.cjs",
-    "native": "LocalReply.swift",
+    "desktop": "icon.cjs main.cjs preload.cjs local-model.cjs offline.cjs photos.cjs voice.cjs game.cjs share.cjs window-picker.cjs window-picker.html browser.cjs",
+    "native": "LocalReply.swift WindowPicker.m",
     "server": (
         "frames.mjs result-stats.mjs tool-images.mjs "
         "codex.mjs collector.mjs control.mjs events.mjs files.mjs gemini.mjs "
         "discovery.mjs live-claude.mjs live-codex.mjs live-gemini.mjs monitor.mjs preview.mjs index.mjs relay.mjs setup.mjs start.mjs store.mjs speech.mjs"
     ),
     "web": (
-        "activity-screen.css activity-screen.js arcade.css arcade.js desk-address.js desk-browser.css desk-browser.js share.js workview.js "
+        "activity-screen.css activity-screen.js arcade.css arcade.js desk-address.js desk-browser.css desk-browser.js share.js workview.js report-still.js window-still.js "
         "breaks.js lounge.js preferences.js tabs.js api.js areas.css areas.js characters.js demo.js details.js format.js index.html "
         "desk.js entrance3d.js management.css manager.js orders.js voice.js "
         "chatter.js executive.js office.css palace.js patrol.js personality.js inventory.js inventory.css photos.js props2d.js props3d.js "
         "leaderboard.css leaderboard.js monitor.js monitor.css chat.js office-chat.js speech.js public.css logo.svg main.js office2d.js setup.js sprites.js studio.js styles.css view3d.js world.js"
     ),
     "scripts": (
-        "browser-qa.mjs share-smoke.mjs workview-qa.mjs "
+        "browser-qa.mjs share-smoke.mjs share-video-smoke.mjs share-launch-check.mjs share-system-smoke.mjs build-window-picker.mjs workview-qa.mjs snapshot-expiry-qa.mjs "
         "archive.py build.mjs build-local-model.mjs fetch-offline.mjs public-qa.mjs cli-checks.mjs codex-desktop-check.mjs codex-queue-check.mjs "
         "desktop-smoke.mjs diagrams.mjs gemini-sdk-check.mjs live-desktop.mjs observe.mjs "
         "office-qa.mjs gear-qa.mjs gear-previews.mjs commands-qa.mjs desks-qa.mjs desk-views-qa.mjs "
@@ -35,7 +35,7 @@ GROUPS = {
     ),
     "test": (
         "activity-screen.test.mjs browser-native.test.mjs desk-address.test.mjs edit-preview.test.mjs frames.test.mjs "
-        "result-stats.test.mjs share.test.mjs tool-images.test.mjs "
+        "result-stats.test.mjs share.test.mjs window-still.test.mjs tool-images.test.mjs "
         "breaks.test.mjs game.test.mjs tabs.test.mjs areas.test.mjs bridge.test.mjs characters.test.mjs codex.test.mjs control.test.mjs "
         "entrance3d.test.mjs orders.test.mjs voice.test.mjs "
         "live-speech.test.mjs patrol.test.mjs personality.test.mjs photos.test.mjs props2d.test.mjs props3d.test.mjs "

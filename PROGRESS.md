@@ -55,3 +55,26 @@
 - Removed the extra character from the floor, player desk, throne and selfies. The player can still summon a guest, and Ellis keeps his own desk.
 - Existing closed tabs and break history remain available after the upgrade. The obsolete preference is ignored and drops out on the next settings save.
 - Refreshed previews from isolated test profiles and verified the Mac package.
+
+## Sweatshop 1.10.1
+
+- Replaced the temporary window menu with a searchable Mac sheet. A system prompt taking focus during discovery no longer cancels the request. Refresh can pick up newly opened windows.
+- Separated cancellation, permission guidance, unavailable windows and playback failures. Added a playback check that verifies moving video from a dedicated test window.
+
+## Sweatshop 1.10.2
+
+- Added single-window consent through the Mac system picker for updated builds without a saved screen recording grant. Kept worker activity and previews visible during selection.
+- Verified two LaunchServices checks against the installed app, both reporting denied persistent access and selecting the system route. The signed build activated the single-window picker with simulated denial. The Mac ZIP, 263 Node tests and two monitor browser suites passed.
+
+## Sweatshop 1.10.3
+
+- Added **Agents** to switch between workers in open tabs without a window picker. A completed run offers **Watch active worker** when another worker is working.
+- Follow the selected worker’s latest reported command, visual edit or tool image. Earlier previews and hidden results retain their own timestamps.
+- Separated **Watch my window** from agent monitoring, added **Office → Window sharing…** and handled temporary occlusion while selecting a Mac window.
+- Verified 270 Node tests, live and monitor browser checks, packaged desktop switching without capture, video playback of a moving test window, and two installed launch checks.
+
+## Sweatshop 1.10.4
+
+- Added **Snapshots** beside **Live view**. Tool images remain available through later commands and expire after ten minutes, including when pinned offline. Background workers can show a labeled report snapshot or a code edit when no image exists.
+- Added **Snap my window** and **Take snapshot** for one user-selected picture. Both end the stream after capture. Window stills stay in memory until expiry, dismissal, replacement or leaving the view.
+- Verified all 279 Node tests, temporary image expiry, the live discovery and monitor suites, packaged desktop switching and one-frame capture with a generated window.

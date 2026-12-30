@@ -81,6 +81,54 @@
   color: var(--muted);
   white-space: nowrap;
 }
+.pc-agents {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 9px;
+  margin-right: 6px;
+  border-radius: 7px;
+  background: #255047;
+  color: #91f1d0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-agents:hover,
+.pc-agents:focus-within {
+  background: #32675b;
+  outline: 1px solid var(--accent);
+}
+#pcAgentSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  color-scheme: dark;
+}
+@container (max-width: 630px) {
+  #pcPosition {
+    display: none;
+  }
+}
+@container (max-width: 465px) {
+  .pc-agents {
+    margin-right: 0;
+    padding-inline: 6px;
+  }
+  #pcAgentCount {
+    display: none;
+  }
+  .pc-agents:before {
+    content: 'Agents';
+  }
+  .pc-agents .icon:first-child {
+    display: none;
+  }
+}
 .pc-tabs {
   padding: 0 12px;
   gap: 5px;
@@ -95,6 +143,29 @@
 #monitor .pc-tabs button.active {
   color: var(--accent);
   border-color: currentColor;
+}
+#pcImageCount {
+  padding: 2px 5px;
+  font: 500 10px var(--mono);
+  line-height: 1.1;
+  border-radius: 4px;
+  background: #22463f;
+  color: var(--accent);
+}
+.pc-tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.pc-tabs > button {
+  flex-shrink: 0;
+}
+@container (max-width: 690px) {
+  #monitor .pc-tabs button {
+    padding-inline: 6px;
+  }
+  #monitor [data-action='openChat'] span {
+    display: none;
+  }
 }
 #monitor [data-action='openChat'] {
   color: #ced0ff;
@@ -138,6 +209,29 @@
   border-radius: 50%;
   background: currentColor;
   margin: 0 6px 1px 0;
+}
+#pcHistory {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 16px 6px 22px;
+  background: #202636;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+#pcNoActive {
+  color: var(--muted);
+  text-align: right;
+}
+#monitor #pcWatchActive {
+  color: var(--accent);
+  background: #1f4843;
+}
+#monitor #pcWatchActive:hover {
+  background: #2c5c55;
+  color: white;
 }
 #pcFeed,
 .pc-pane {
@@ -603,13 +697,18 @@
   opacity: 0.34;
   cursor: default;
 }
-#pcViewBar #pcLatest,
 #pcCaption #pcPick {
+  background: #252e3e;
+  color: #c3cde1;
+}
+#pcCaption #pcPick:hover {
+  background: #36415a;
+}
+#pcViewBar #pcLatest {
   background: #255047;
   color: #91f1d0;
   font-weight: 700;
 }
-#pcCaption #pcPick:hover,
 #pcViewBar #pcLatest:hover {
   background: #32675b;
 }
@@ -643,18 +742,57 @@
   background: #070911;
   display: block;
 }
-#pcContent img {
+#pcContent img,
+#pcContent canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
   cursor: zoom-in;
 }
-#pcContent img.pc-native {
+#pcContent img.pc-native,
+#pcContent canvas.pc-native {
   width: auto;
   height: auto;
   max-width: none;
   cursor: zoom-out;
+}
+#pcContent canvas[data-source='report'] {
+  background: #101722;
+}
+#pcExpires {
+  color: #a4b0cc;
+  white-space: nowrap;
+  font: 500 10.5px var(--mono);
+}
+#pcExpires:before {
+  content: '· ';
+}
+#pcCaption #pcSnap {
+  background: #255047;
+  color: #91f1d0;
+}
+#pcCaption #pcDiscard {
+  color: #ffb5aa;
+}
+#pcCaption button {
+  white-space: nowrap;
+}
+@container (max-width: 810px) {
+  #pcCaption:has(#pcExpires:not([hidden])) #pcStamp {
+    display: none;
+  }
+  #pcExpires:before {
+    content: none;
+  }
+}
+@container (max-width: 505px) {
+  #pcCaption {
+    flex-wrap: wrap;
+  }
+  #pcCaption .icon {
+    display: none;
+  }
 }
 #pcContent .pc-empty {
   font-size: 13px;
@@ -770,6 +908,15 @@
   }
 }
 @container (max-width:445px) {
+  #pcHistory {
+    padding: 5px 8px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  #monitor #pcWatchActive {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
   #monitor .pc-tabs button {
     padding: 8px 5px;
     gap: 3px;

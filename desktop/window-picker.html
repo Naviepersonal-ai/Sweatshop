@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Choose your window</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --mint: #77e5bd;
+        --muted: #a4a9bc;
+        --line: #303341;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 18px 20px 14px;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        gap: 12px;
+        background: #191c25;
+        color: #f3f4fa;
+        user-select: none;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: -0.025em;
+      }
+      p {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      section,
+      footer,
+      button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      input,
+      button,
+      main {
+        border: 1px solid var(--line);
+        background: #14161d;
+        border-radius: 9px;
+        font: inherit;
+        color: inherit;
+      }
+      input,
+      button {
+        padding: 7px 12px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      button {
+        background: #252936;
+        font-weight: 550;
+        cursor: pointer;
+      }
+      button:hover:enabled {
+        background: #303747;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid var(--mint);
+      }
+      #refresh {
+        color: var(--mint);
+      }
+      main {
+        overflow: auto;
+      }
+      #windows button {
+        text-align: left;
+        background: transparent;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 0;
+        outline-offset: -2px;
+      }
+      #windows button + button {
+        border-top: 1px solid var(--line);
+      }
+      #windows button:is(:hover, :focus-visible) {
+        background: #223c38;
+      }
+      #windows button::before {
+        content: '';
+        flex: 0 0 15px;
+        height: 10px;
+        border: 1.5px solid var(--mint);
+        border-top-width: 4px;
+        border-radius: 3px;
+      }
+      #windows button::after {
+        content: '';
+        margin-left: auto;
+        flex: 0 0 6px;
+        height: 6px;
+        transform: rotate(45deg);
+        border: solid var(--muted);
+        border-width: 1.5px 1.5px 0 0;
+      }
+      #windows span {
+        overflow-wrap: anywhere;
+      }
+      #notice:not([hidden]) {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        margin: 0 auto;
+        max-width: 360px;
+        padding: 15px;
+        text-align: center;
+      }
+      footer {
+        justify-content: space-between;
+      }
+      #count {
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Choose your window</h1>
+      <p>For subagents, cancel and open Agents. Video stays local without audio or recording.</p>
+    </header>
+    <section aria-label="Find a window">
+      <input
+        id="filter"
+        type="search"
+        placeholder="Filter windows"
+        aria-label="Filter windows"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+      />
+      <button id="refresh" disabled>Refresh</button>
+    </section>
+    <main aria-label="Available windows">
+      <p id="notice" role="status">Looking for open windows…</p>
+      <div id="windows"></div>
+    </main>
+    <footer>
+      <span id="count" aria-live="polite"></span>
+      <button id="cancel">Cancel</button>
+    </footer>
+  </body>
+</html>

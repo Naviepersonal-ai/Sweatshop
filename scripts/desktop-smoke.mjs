@@ -75,7 +75,7 @@ async function inspectSelfie(page, expectedID) {
 
 let app
 try {
-  const { finish } = sampleCrew(fresh)
+  const { call, finish } = sampleCrew(fresh)
   const launch = () =>
     _electron.launch({
       executablePath,
@@ -126,9 +126,52 @@ try {
   assert.equal(facts.userData, join(data, 'desktop'))
   assert.ok(facts.sandbox && facts.isolated && !facts.node)
   assert.ok(facts.displays > 0 && facts.menu.includes('Office') && facts.menu.includes('View'))
+  await page.evaluate(() => {
+    window.captureRequests = 0
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      window.captureRequests++
+      throw new DOMException('No screen access', 'NotAllowedError')
+    }
+  })
   await page.click('#roster .crew[data-worker="claude:team:child1"]')
   await page.keyboard.press('v')
   await page.locator('#pcFeed').filter({ hasText: 'npm test' }).waitFor()
+  const agentMenu = page.locator('#pcAgentSelect')
+  assert.equal(await agentMenu.locator('option').count(), 7)
+  assert.ok(
+    await agentMenu.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el
+    })
+  )
+  await agentMenu.selectOption('claude:team:child0')
+  await page.locator('#pcContent .act-console').filter({ hasText: 'Write' }).waitFor()
+  assert.ok(!(await page.innerText('#pcContent')).includes('npm test'))
+  call('child0', 'active-child', 'Bash')
+  await page.locator('#pcContent .act-console').filter({ hasText: 'npm test' }).waitFor()
+  await agentMenu.selectOption('claude:team:child1')
+  await page.locator('#pcContent .act-console').filter({ hasText: 'npm test' }).waitFor()
+  // These workers have no tool images or desktop access. Their snapshots
+  // should contain only their own filtered reports, even after switching.
+  await page.click('#pcSnapshots')
+  const report = page.locator('#pcContent canvas[data-source="report"]')
+  await report.waitFor()
+  assert.match(await report.getAttribute('aria-label'), /Report snapshot.*Bash.*npm test/)
+  assert.doesNotMatch(await report.getAttribute('aria-label'), /PRIVATE_TEST_PAYLOAD/)
+  assert.ok(await report.evaluate((canvas) => canvas.width > 0 && canvas.height > 0))
+  const previous = await report.elementHandle()
+  await agentMenu.selectOption('claude:team:child2')
+  await report.waitFor()
+  assert.match(await report.getAttribute('aria-label'), /Report snapshot.*Read/)
+  assert.doesNotMatch(await report.getAttribute('aria-label'), /npm test|PRIVATE_TEST_PAYLOAD/)
+  assert.ok(await previous.evaluate((canvas) => !canvas.isConnected && !canvas.width && !canvas.height))
+  await previous.dispose()
+  await agentMenu.selectOption('claude:team:child1')
+  await report.waitFor()
+  assert.match(await report.getAttribute('aria-label'), /npm test/)
+  await page.click('[data-pctab=live]')
+  await page.locator('#pcContent .act-console').filter({ hasText: 'npm test' }).waitFor()
+  assert.equal(await page.evaluate(() => window.captureRequests), 0)
   await page.click('[data-pctab=events]')
   await page.waitForSelector('#pcEvents .event')
   await page.click('[data-pctab=terminal]')

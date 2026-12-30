@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { parseArgs } from 'node:util'
 import desktopArt from '../desktop/icon.cjs'
 import { buildLocalModel, stageLlama } from './build-local-model.mjs'
+import { buildWindowPicker } from './build-window-picker.mjs'
 
 const { values } = parseArgs({
   options: {
@@ -63,6 +64,8 @@ function stageRuntime() {
     'voice.cjs',
     'game.cjs',
     'share.cjs',
+    'window-picker.cjs',
+    'window-picker.html',
     'browser.cjs',
   ])
     copy('desktop/' + file)
@@ -187,6 +190,7 @@ async function archive(directory) {
   const tempZip = join(temp, filename)
   if (platform === 'darwin') {
     const app = join(directory, name + '.app')
+    buildWindowPicker(arch, join(app, 'Contents', 'Resources'))
     buildLocalModel(platform, arch, join(app, 'Contents', 'Helpers'))
     await stageLlama(app, arch)
     signLocal(app)
@@ -222,7 +226,12 @@ try {
     overwrite: true,
     icon: makeIcon(),
     extraResource: [licenses],
-    extendInfo: { NSHighResolutionCapable: true, LSMultipleInstancesProhibited: true },
+    extendInfo: {
+      NSHighResolutionCapable: true,
+      LSMultipleInstancesProhibited: true,
+      NSScreenCaptureUsageDescription:
+        'Sweatshop shows the window you choose locally while you watch a worker’s monitor.',
+    },
   })
   if (outputs.length !== 1) throw new Error('No package produced.')
   await archive(outputs[0])
